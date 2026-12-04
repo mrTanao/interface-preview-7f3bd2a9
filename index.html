@@ -26,7 +26,7 @@ html,body{height:100%;overflow:hidden}
 .game-area{container-type:size;display:grid;place-items:center;min-height:0;min-width:0}
 .game{position:relative;overflow:hidden}.game.portrait{width:min(100cqw,calc(100cqh * 372 / 808));aspect-ratio:372/808}.game.landscape{width:min(100cqw,calc(100cqh * 756 / 349));aspect-ratio:756/349}.game img{width:100%;height:100%;display:block}
 .game-target{position:absolute;padding:0;background:transparent;border:1px dashed white;border-radius:3px}.game-target:hover:enabled,.game-target[aria-pressed=true]{border:2px solid #ffd477;background:#e9bf6221}.range-layer{position:absolute;inset:0;cursor:crosshair;touch-action:none}.range-box{position:absolute;pointer-events:none;border:2px solid #ffd477;background:#e9bf6229}
-.developer{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;background:var(--panel);border-left:1px solid var(--line);overflow:hidden}
+.developer{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;background:var(--panel);border-left:1px solid var(--line);overflow:hidden}
 .panel-top{padding:14px 20px}.panel-top{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line)}.panel-top h1{font-size:20px;white-space:nowrap}
 .content{padding:14px 20px 0;display:grid;gap:12px;min-width:0}
 .details-scroll{container-type:inline-size;display:flex;flex-direction:column;min-height:0;overflow:hidden;overscroll-behavior:contain;padding:12px 20px}
@@ -234,9 +234,12 @@ dialog:has(.sent-instruction) h2{display:none}
 .developer.is-locked textarea:disabled{color:#ceccd2}
 .developer.is-locked .range-preview canvas{filter:saturate(.55)}
 .footer-buttons{min-width:0;align-items:center;white-space:nowrap}
+.sent-footer{flex-wrap:nowrap}
+.sent-footer strong{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;font-size:.86rem}
+.sent-footer button{flex:none}
 .related-picker{display:flex;align-items:center;gap:4px;margin-inline-end:clamp(4px,1.4vw,20px);min-width:0;font-size:.82rem}
-.related-picker select{min-width:0;max-width:9em;width:auto}
-@media(max-width:700px){.related-picker{font-size:11px;margin-inline-end:3px}.related-picker select{max-width:7em;padding:3px}.footer-buttons{gap:4px}}
+.related-picker select{min-width:0;width:144px}
+@media(max-width:700px){.related-picker{font-size:11px;margin-inline-end:3px}.related-picker select{width:162px;padding:3px}.footer-buttons{gap:4px}}
 .design-heading,.design-target{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem}
 .design-heading [data-progress],.design-target [data-verdict]{flex:none;font-weight:500;font-size:.87rem;white-space:nowrap}
 .design-target{margin:0 0 .7rem}.design-target [data-verdict]{color:var(--accent)}
@@ -667,10 +670,7 @@ function renderCompose() {
   const landscape=state.orientation==='landscape';
   const content=$('#content'),details=$('#details-scroll');
   const files=filesList(f.files,!locked);
-  const row=selectedReceipt();
-  const statusAction=row&&['attention','unknown'].includes(row.state)?button('状態を再確認','receipt-'+row.id):'';
-  const context=view?'<div class="card-context"><strong>'+(locked?escape(view.id)+' · 送信済み（閲覧のみ）':'下書きを編集')+'</strong>'+statusAction+
-    (locked?'':button('破棄','discard-draft','flat'))+button('戻る','leave-card','flat')+'</div>':'';
+  const context=view?.kind==='draft'?'<div class="card-context"><strong>下書きを編集</strong>'+button('破棄','discard-draft','flat')+'</div>':'';
   const replay=Number.isInteger(f.testIndex)&&!view?'<div class="card-context"><strong>'+escape(checkItems.function[f.testIndex])+'</strong>'+button('再試遊に戻る','resume-test','flat')+'</div>':'';
   content.innerHTML=context+replay+
     '<textarea id="note" aria-label="改修内容自由入力" class="editor" maxlength="1000" placeholder="改修内容自由入力">'+escape(f.body)+'</textarea>'+
@@ -690,14 +690,16 @@ function canCancel(row){return row&&['checking','waiting'].includes(row.state);}
 function renderActions(){
   const area=$('#actions');
   if(sentView()){
-    area.innerHTML='<div class="footer-buttons">'+button('取消','cancel-selected')+'</div>';
-    $('[data-action="cancel-selected"]').disabled=!canCancel(selectedReceipt())||state.cardView.id!==receiptLabel(state.cardView.parent);
+    const row=selectedReceipt(),label=escape(state.cardView.id)+' · 送信済み（閲覧のみ）';
+    const statusAction=row&&['attention','unknown'].includes(row.state)?button('状態を再確認','receipt-'+row.id):'';
+    area.innerHTML='<div class="footer-buttons sent-footer"><strong title="'+label+'">'+label+'</strong>'+statusAction+button('取消','cancel-selected')+'</div>';
+    $('[data-action="cancel-selected"]').disabled=!canCancel(row)||state.cardView.id!==receiptLabel(state.cardView.parent);
     return;
   }
   const eligible=state.receipts.filter(r=>r.state==='running');
   const selected=state.form.related;
   const expired=selected&&!eligible.some(r=>r.id===selected);
-  const options='<option value="">なし</option>'+eligible.map(r=>'<option value="'+r.id+'">'+receiptLabel(r.id)+'</option>').join('')+
+  const options='<option value="">依頼ID選択</option>'+eligible.map(r=>'<option value="'+r.id+'">'+receiptLabel(r.id)+'</option>').join('')+
     (expired?'<option disabled value="'+Number(selected)+'">'+receiptLabel(selected)+'（受付終了）</option>':'');
   if(!$('#related-id'))area.innerHTML='<div class="footer-buttons"><label class="related-picker">追加依頼<select id="related-id"></select></label>'+button('下書きに保存','save-draft')+button('依頼登録','send','primary')+'</div>';
   const select=$('#related-id');
@@ -837,7 +839,6 @@ function handleWorkspaceAction(action){
   if(action.startsWith('focus-sent-'))focusCard('sent',action.slice(11));
   else if(action.startsWith('focus-draft-'))focusCard('draft',action.slice(12));
   else if(action==='resume-test')runTest(state.form.testIndex,true);
-  else if(action==='leave-card'){leaveCard();selectTab('queue');}
   else if(action==='discard-draft')discardDraft();
   else if(action==='cancel-selected'){const row=selectedReceipt();if(canCancel(row))askCancel(row);}
   else if(action==='group-manager')openGroups();
