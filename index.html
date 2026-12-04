@@ -35,7 +35,6 @@ html,body{height:100%;overflow:hidden}
 .selection-panels section{min-width:0}
 .selection-panels h3{font-size:13px}
 .selection-panels .target-row{align-items:center}
-.selection-panels .helper{padding:8px 12px}
 .selection-panels .flat{white-space:nowrap}
 .editor{display:block;width:100%;height:clamp(76px,19dvh,168px);min-height:0;resize:none;padding:12px;color:var(--text);background:var(--well);border:1px solid var(--line);border-radius:7px;outline:none}.editor::placeholder{color:var(--muted)}.editor:focus-visible{border-color:#97959e}.editor:focus:not(:focus-visible){outline:none}
 .attach{display:flex;align-items:center;gap:10px;padding:10px;border:1px dashed #5d5b67;border-radius:7px;color:var(--muted);font-size:12px}.attach.drag-over{background:var(--active)}.files{display:flex;gap:6px;flex-wrap:wrap;list-style:none;margin:6px 0 0;padding:0}.files li{display:flex;align-items:center;gap:5px;padding:3px 7px;background:var(--well);border-radius:5px;font-size:12px}.files span{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.files button,.flat{background:transparent;color:var(--accent);border:0}
@@ -70,7 +69,11 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 .segments button[aria-pressed=true]{color:var(--accent);background:var(--active);border-color:#736080}
 .automation-row{display:flex;align-items:center;justify-content:space-between;gap:4px;container-type:inline-size}
 .auto-state{color:var(--green);font-size:11px;line-height:1.3}.auto-state b{font-size:10px}.auto-state.off{color:#e9c980}.auto-state.off b{font-size:15px;font-weight:900}.automation-row button{font-size:11px;padding:4px 5px}
-.flags,.object-tools{display:flex;flex-wrap:wrap;gap:5px}.flag{font-size:11px!important;color:#f0d396;background:transparent}.object-tools{padding:5px 8px}.object-tools button{font-size:12px;padding:3px 7px}
+.flags{display:flex;flex-wrap:wrap;gap:5px}.flag{font-size:11px!important;color:#f0d396;background:transparent}
+.object-header{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:thin;gap:5px}
+.object-header>*{white-space:nowrap;flex:none}
+.object-header button{font-size:12px;padding:3px 7px}
+.object-header .flat{margin-left:auto}
 .object-list{display:grid;gap:3px}.object-list label{display:flex;align-items:center;gap:10px;padding:7px 8px;border-bottom:1px solid var(--line)}.object-list small,.dialog-body small,.helper{color:var(--muted)}.object-list small{display:block}.dialog-body select,.dialog-body input[type=text]{font:inherit;color:var(--text);border:1px solid var(--line);background:var(--well);border-radius:5px;padding:5px;max-width:100%}.member-list{margin:0;padding-left:20px}
 .transform-handle{position:absolute;z-index:1;padding:0;width:20px;height:20px;font:15px/1 sans-serif;color:#211a2b;background:#f4d489;border:1px solid #3b3228;touch-action:none}.transform-handle[data-transform=move]{cursor:move}.transform-handle[data-transform=size]{cursor:nwse-resize}
 .prop:last-child{grid-column:auto;width:auto}.prop:has(#prop-opacity),.prop:has(#prop-fade){grid-column:1/-1;width:50%}.prop input[type=color]{width:100%;height:35px;padding:2px;border-radius:4px;border:1px solid var(--line);background:var(--well)}
@@ -83,6 +86,37 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 @media(min-width:701px){.side-content .flags{display:none}}
 #attention-flags{padding:5px 0 0}.automation-row{display:grid;grid-template-columns:minmax(0,1fr) max-content}.automation-row button{white-space:nowrap;padding-inline:3px}.auto-state{font-size:clamp(10px,6cqw,11px)}.side-content .queue-status{flex-wrap:nowrap}
 @media(max-width:700px){.side-content{inset-block-start:calc(100% + 4px);max-height:calc(36dvh - 22px)}}
+
+.request-cards,
+.side-content:has(.request-cards){grid-template-columns:minmax(0,1fr)}
+.request-cards li{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) max-content;
+  align-items:center;
+}
+.request-copy{min-width:0}
+.request-copy strong,.request-copy small{
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.request-cards .queue-status{white-space:nowrap}
+@media(min-width:701px){
+  .sidebar{container:request-sidebar / inline-size}
+}
+@container request-sidebar (max-width:190px){
+  .side-content:has(.request-cards){padding-inline:4px}
+  .request-cards li{column-gap:3px;padding-inline:4px}
+  .request-cards .queue-status{gap:3px}
+  .request-cards .badge{padding-inline:3px}
+  .request-cards .more-btn{padding-inline:4px}
+}
+@container request-sidebar (max-width:145px){
+  .side-content:has(.request-cards){padding-inline:2px;scrollbar-width:thin}
+  .request-cards li{padding-inline:2px}
+  .request-cards .badge{padding-inline:2px}
+  .request-cards .more-btn{padding-inline:3px}
+}
 </style>
 <body>
 <main class="layout">
@@ -319,9 +353,10 @@ function objectInspector(ready){
   const ids=selectedIds();
   const keys=Object.keys(fieldLabels).filter(key=>!['font','color'].includes(key)||ids.every(id=>textObjects.includes(id)));
   const title=ids.length===1?targets[ids[0]].name+'：設定値':ids.length?ids.length+'件の共通設定':'Object選択';
-  return '<section class="object-card" aria-label="Object選択"><div class="target-row"><h3>'+title+'</h3>'+(ids.length?button('選択を解除','clear-target','flat'):'')+'</div>'+
-    (ready?'<div class="object-tools">'+button('対象一覧','object-list')+button('グループ管理','group-manager')+'</div>':'')+
-    (ids.length?'<div class="props">'+keys.map(k=>propertyControl(k,ids)).join('')+'</div>':'<p class="helper">'+(ready?'クリックで選択、Ctrl＋クリックで追加・解除':'開発モードでObjectを選択')+'</p>')+'</section>';
+  return '<section class="object-card" aria-label="Object選択"><div class="target-row object-header"><h3>'+title+'</h3>'+
+    (ready?button('対象一覧','object-list')+button('グループ管理','group-manager'):'')+
+    (ids.length?button('選択を解除','clear-target','flat'):'')+'</div>'+
+    (ids.length?'<div class="props">'+keys.map(k=>propertyControl(k,ids)).join('')+'</div>':'')+'</section>';
 }
 let objectFilter='*';
 function groupPicker(value,all){
@@ -382,7 +417,7 @@ function renderCompose() {
   const ready=state.development;
   const objectCard=objectInspector(ready);
   const rangeCard='<section class="range-preview" aria-label="範囲指定"><div class="target-row"><h3>範囲指定</h3>'+(f.rect?button('選択を解除','clear-range','flat'):'')+'</div>'+
-    (f.rect?'<canvas id="crop-preview" role="img" aria-label="選択した範囲の切り抜き"></canvas>':'<p class="helper">'+(ready?'試遊画面をドラッグ '+button('中央を選ぶ','sample-range','flat'):'開発モードで範囲を選択')+'</p>')+'</section>';
+    (f.rect?'<canvas id="crop-preview" role="img" aria-label="選択した範囲の切り抜き"></canvas>':'')+'</section>';
   $('#content').innerHTML=(relationship?'<div class="scene"><b>'+receiptLabel(relationship.id)+' への'+(relationship.state==='running'?'追加指示':'再指摘')+'</b>'+button('関連を解除','unlink','flat')+'</div>':'')+
     '<textarea id="note" aria-label="改修内容自由入力" class="editor" maxlength="1000" placeholder="改修内容自由入力">'+escape(f.body)+'</textarea>'+
     '<div><div class="attach" id="drop-area">'+button('＋ 画像を追加','attach')+'<input id="file-picker" type="file" hidden multiple accept="image/png,image/jpeg,image/webp,image/gif"><span>またはD&amp;D</span></div></div>';
@@ -428,7 +463,7 @@ function initializeWorkspace(){
   saveProgress();
 }
 function card(title,meta,badge,style,action){
-  return '<li><div><strong>'+escape(title)+'</strong><small>'+escape(meta)+'</small></div><div class="queue-status"><span class="badge '+style+'">'+escape(badge)+'</span>'+button('詳細',action,'more-btn')+'</div></li>';
+  return '<li><div class="request-copy"><strong title="'+escape(title)+'">'+escape(title)+'</strong><small title="'+escape(meta)+'">'+escape(meta)+'</small></div><div class="queue-status"><span class="badge '+style+'">'+escape(badge)+'</span>'+button('詳細',action,'more-btn')+'</div></li>';
 }
 function renderQueue(){
   const drafts=state.queueView==='drafts';
@@ -436,7 +471,7 @@ function renderQueue(){
   const auto='<div class="automation-row"><span class="auto-state '+(state.paused?'off':'')+'"><b aria-hidden="true">'+(state.paused?'−':'●')+'</b> Codex自動改修 '+(state.paused?'OFF':'ON')+'</span>'+button(state.paused?'Codex改修再開':'Codex改修停止','pause')+'</div>';
   const cards=drafts?state.drafts.map(d=>card(titleOf(d.form),selectionLabel(d.form)+' · 添付 '+d.form.files.length+' 件','下書き','draft','draft-info-'+d.id)):
     state.receipts.map(r=>card(r.title,receiptLabel(r.id)+' · '+r.scene+' · '+orientations[r.orientation],statusNames[r.state],r.state,'receipt-'+r.id));
-  $('#side-content').innerHTML=switches+auto+(cards.length?'<ul class="requests">'+cards.join('')+'</ul>':'<p class="helper">下書きはありません。</p>');
+  $('#side-content').innerHTML=switches+auto+(cards.length?'<ul class="requests request-cards">'+cards.join('')+'</ul>':'<p class="helper">下書きはありません。</p>');
 }
 function showDraft(id){
   const d=state.drafts.find(x=>x.id===id);if(!d)return;
@@ -873,8 +908,8 @@ function handle(action) {
     renderPanel();
   }else if(action.startsWith('target-')){
     if(state.development)chooseTarget(action.slice(7),false);
-  }else if(action==='clear-range'||action==='sample-range'){
-    state.form.rect=action==='sample-range'?[20,25,55,38]:null;
+  }else if(action==='clear-range'){
+    state.form.rect=null;
     state.form.rangeOrientation=state.orientation;
     renderPanel();
   }else if(action==='attach'){
