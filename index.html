@@ -178,7 +178,6 @@ dialog[open]:has(.group-picker){display:grid;grid-template-rows:auto minmax(0,1f
 .card-select:focus-visible{outline:0}
 .card-select:focus-visible::after{outline:2px solid var(--accent);outline-offset:-2px}
 .card-select:hover::after{box-shadow:inset 0 0 0 1px #72707c}
-.card-select~.queue-status .more-btn{position:relative;z-index:1}
 dialog:has(.sent-instruction) h2{display:none}
 .target-scenes{display:block;margin:6px 10px;max-width:calc(100% - 20px);background:var(--well);color:var(--text)}
 .compose-pane{display:contents}
@@ -224,6 +223,24 @@ dialog:has(.sent-instruction) h2{display:none}
     .side-content{position:static;grid-column:1/-1;justify-self:end;max-height:22dvh}
   }
 }
+
+.request-cards li:has(.card-select[aria-pressed=true]){border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)}
+.card-select~.queue-status{margin-inline-start:auto;pointer-events:none}
+.attachment-thumb{height:2.6rem;width:3.5rem;object-fit:contain;flex:none}
+.card-context{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+.card-context strong{margin-inline-end:auto;font-size:.86rem}
+.developer.is-locked :is(.content,.details-scroll,.panel-top,.panel-footer){background-color:#26262a}
+.developer.is-locked :is(textarea,input,button,select):disabled{background-color:#29292d;color:#a8a7ad;border-color:#424147;cursor:default}
+.developer.is-locked textarea:disabled{color:#ceccd2}
+.developer.is-locked .range-preview canvas{filter:saturate(.55)}
+.footer-buttons{min-width:0;align-items:center;white-space:nowrap}
+.related-picker{display:flex;align-items:center;gap:4px;margin-inline-end:clamp(4px,1.4vw,20px);min-width:0;font-size:.82rem}
+.related-picker select{min-width:0;max-width:9em;width:auto}
+@media(max-width:700px){.related-picker{font-size:11px;margin-inline-end:3px}.related-picker select{max-width:7em;padding:3px}.footer-buttons{gap:4px}}
+.design-heading,.design-target{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem}
+.design-heading [data-progress],.design-target [data-verdict]{flex:none;font-weight:500;font-size:.87rem;white-space:nowrap}
+.design-target{margin:0 0 .7rem}.design-target [data-verdict]{color:var(--accent)}
+.design-heading:has([data-progress]){margin-bottom:.25rem}
 </style>
 <body>
 <main class="layout">
@@ -282,7 +299,7 @@ const state = {
   paused:false, loaded:2, served:2, nextVersion:3, parents:new Map([[2,1]]),
   receipts:[{id:1,title:'資源内訳を読みやすくする',state:'ready',form:{...fresh(),body:'資源の内訳で、現在の所持数を上部にそろえる。'},scene:'資源内訳',orientation:'portrait',version:2,updates:[]}],
   queueView:'sent',groups:[{id:'hud',name:'ゲーム画面',members:['menu','resources','center']}],
-  groupSync:'同期済み', history:{}, review:null, checkKind:'function', checks:new Set()
+  groupSync:'同期済み', history:{}, regressions:{}, review:null, checkKind:'function', checks:new Set()
 };
 let finishTimer = null;
 let drag = null;
@@ -308,6 +325,7 @@ function clearProblem() {
 
 function selectTab(tab) {
   if(tab==='drafts'){tab='queue';state.queueView='drafts';}
+  if(state.cardView)leaveCard();
   state.tab=tab;
   clearProblem();
   renderPanel();
@@ -328,6 +346,7 @@ function renderGame() {
   }
   const overlay=$('#game-overlay');
   drag=null;
+  overlay.inert=sentView();
   $('#scene-window').innerHTML=sceneContent(state.scene);
   frameSelection();
   if(!state.development) {overlay.replaceChildren();return;}
@@ -343,12 +362,12 @@ function renderTabs() {
   }
   const flags=state.receipts.filter(r=>['attention','unknown'].includes(r.state));
   $('#attention-flags').innerHTML=flags.map(r=>button(statusNames[r.state]+' · '+receiptLabel(r.id),'receipt-'+r.id,'flag')).join('');
-  $('#attention-flags').hidden=!flags.length||state.tab==='queue';
+  $('#attention-flags').hidden=!flags.length||(state.tab==='queue'&&state.queueView==='sent');
 }
 
 function filesList(files,editable) {
   if(!files.length)return '';
-  return '<ul class="files">'+files.map((file,index)=>'<li><span title="'+escape(file.name)+'">'+escape(file.name)+'</span>'+(
+  return '<ul class="files">'+files.map((file,index)=>'<li>'+(file.data?.startsWith('data:image/')?'<img class="attachment-thumb" alt="" src="'+escape(file.data)+'">':'')+'<span title="'+escape(file.name)+'">'+escape(file.name)+'</span>'+(
     editable?'<button type="button" data-action="file-'+index+'" aria-label="'+escape(file.name)+'を外す">✕</button>':''
   )+'</li>').join('')+'</ul>';
 }
@@ -450,7 +469,7 @@ function stageObjects(){
   const visible=Object.keys(targets).filter(visibleObject);
   const boxes=visible.map(id=>'<button type="button" class="game-target" aria-label="'+targets[id].name+'" title="'+targets[id].name+'" data-action="target-'+id+'" aria-pressed="'+ids.includes(id)+'" style="'+rectStyle(objectRect(id))+'"></button>').join('');
   const anchor=ids.find(id=>visible.includes(id));
-  if(!anchor)return boxes;
+  if(!anchor||sentView())return boxes;
   const [x,y,w,h]=objectRect(anchor);
   const handles=['move','size'].map((tool,i)=>'<button type="button" class="transform-handle" data-transform="'+tool+'" aria-label="'+(i?'選択対象をリサイズ':'選択対象を移動')+'" title="'+(i?'ドラッグでサイズ変更':'ドラッグで移動')+'" style="left:'+Math.min(95,Math.max(0,x+(i?w:0)))+'%;top:'+Math.min(94,Math.max(0,y+h))+'%">'+(i?'⤡':'✥')+'</button>').join('');
   return boxes+handles;
@@ -494,6 +513,7 @@ function objectInspector(ready){
 let syncTimer;
 function syncGroups(){
   state.groupSync='送信中';
+  renderGroupSync();
   clearTimeout(syncTimer);
   syncTimer=setTimeout(()=>{
     try{
@@ -506,6 +526,11 @@ function syncGroups(){
   },550);
 }
 function renderGroupSync(){
+  const saving=$('[data-sync-saving]');
+  if(saving){
+    saving.hidden=state.groupSync!=='送信中';
+    saving.textContent=saving.hidden?'':'保存中…';
+  }
   const retry=$('[data-sync-retry]');
   if(retry)retry.hidden=state.groupSync!=='同期失敗';
 }
@@ -523,7 +548,7 @@ function openGroups(id='*'){
   showDialog('グループ選択','<div class="group-picker"><section><h3>グループ一覧</h3><div class="group-list">'+groupButtons+'</div></section>'+
     '<section><h3>オブジェクト一覧</h3><div class="group-members">'+(rows||'<p>オブジェクトはありません。</p>')+'</div></section></div>'+
     '<div class="selection-tools"><button type="button" data-select-all>全選択</button><button type="button" data-clear-all>全解除</button></div>'+
-    '<button type="button" data-sync-retry hidden>同期を再試行</button>',actions,{closeLast:true});
+    '<span role="status" data-sync-saving hidden></span><button type="button" data-sync-retry hidden>同期を再試行</button>',actions,{closeLast:true});
   renderGroupSync();
   $('[data-sync-retry]').onclick=()=>{syncGroups();renderGroupSync();};
   const body=$('#dialog-body');
@@ -634,24 +659,58 @@ function editGroups(origin='*'){
 
 function renderCompose() {
   const f=state.form;
-  const relationship=state.receipts.find(row=>row.id===f.related);
+  const locked=sentView(),view=state.cardView;
   const ready=state.development;
   const objectCard=objectInspector(ready);
   const rangeCard='<section class="range-preview" aria-label="範囲指定"><div class="target-row"><h3>範囲指定</h3>'+(f.rect?button('選択を解除','clear-range','flat'):'')+'</div>'+
     (f.rect?'<canvas id="crop-preview" role="img" aria-label="選択した範囲の切り抜き"></canvas>':'')+'</section>';
   const landscape=state.orientation==='landscape';
   const content=$('#content'),details=$('#details-scroll');
-  const files=filesList(f.files,true);
-  content.innerHTML=(relationship?'<div class="scene"><b>'+receiptLabel(relationship.id)+' への'+(relationship.state==='running'?'追加指示':'再指摘')+'</b>'+button('関連を解除','unlink','flat')+'</div>':'')+
+  const files=filesList(f.files,!locked);
+  const row=selectedReceipt();
+  const statusAction=row&&['attention','unknown'].includes(row.state)?button('状態を再確認','receipt-'+row.id):'';
+  const context=view?'<div class="card-context"><strong>'+(locked?escape(view.id)+' · 送信済み（閲覧のみ）':'下書きを編集')+'</strong>'+statusAction+
+    (locked?'':button('破棄','discard-draft','flat'))+button('戻る','leave-card','flat')+'</div>':'';
+  const replay=Number.isInteger(f.testIndex)&&!view?'<div class="card-context"><strong>'+escape(checkItems.function[f.testIndex])+'</strong>'+button('再試遊に戻る','resume-test','flat')+'</div>':'';
+  content.innerHTML=context+replay+
     '<textarea id="note" aria-label="改修内容自由入力" class="editor" maxlength="1000" placeholder="改修内容自由入力">'+escape(f.body)+'</textarea>'+
     '<div><div class="attach" id="drop-area">'+button('＋ 画像を追加','attach')+'<input id="file-picker" type="file" hidden multiple accept="image/png,image/jpeg,image/webp,image/gif"><span>またはD&amp;D</span></div></div>'+(landscape?files:'');
   details.innerHTML=(landscape?'':files)+'<div class="selection-panels">'+objectCard+rangeCard+'</div>';
-  $('#actions').innerHTML='<div class="footer-buttons">'+button('下書きに保存','save-draft')+button('Codexに送信','send','primary')+'</div>';
+  $('.developer').classList.toggle('is-locked',locked);
+  for(const el of document.querySelectorAll('#details-scroll input,#details-scroll button,#content textarea,#drop-area button,#file-picker,.stage-controls button'))el.disabled=locked;
+  renderActions();
   if(f.rect)drawCrop($('#crop-preview'),f.rect,state.orientation);
   $('#file-picker').onchange=event=>attach([...event.target.files]);
   updateSend();
 }
 
+function sentView(){return state.cardView?.kind==='sent';}
+function selectedReceipt(){return sentView()?state.receipts.find(r=>r.id===state.cardView.parent):null;}
+function canCancel(row){return row&&['checking','waiting'].includes(row.state);}
+function renderActions(){
+  const area=$('#actions');
+  if(sentView()){
+    area.innerHTML='<div class="footer-buttons">'+button('取消','cancel-selected')+'</div>';
+    $('[data-action="cancel-selected"]').disabled=!canCancel(selectedReceipt())||state.cardView.id!==receiptLabel(state.cardView.parent);
+    return;
+  }
+  const eligible=state.receipts.filter(r=>r.state==='running');
+  const selected=state.form.related;
+  const expired=selected&&!eligible.some(r=>r.id===selected);
+  const options='<option value="">なし</option>'+eligible.map(r=>'<option value="'+r.id+'">'+receiptLabel(r.id)+'</option>').join('')+
+    (expired?'<option disabled value="'+Number(selected)+'">'+receiptLabel(selected)+'（受付終了）</option>':'');
+  if(!$('#related-id'))area.innerHTML='<div class="footer-buttons"><label class="related-picker">追加依頼<select id="related-id"></select></label>'+button('下書きに保存','save-draft')+button('依頼登録','send','primary')+'</div>';
+  const select=$('#related-id');
+  if(select.innerHTML!==options)select.innerHTML=options;
+  select.value=selected||'';
+  select.disabled=!eligible.length&&!expired;
+  updateSend();
+}
+function refreshRequestUI(){
+  renderTabs();
+  if(state.tab==='queue')renderQueue();
+  renderActions();
+}
 function initializeWorkspace(){
   if(state.tab==='drafts'){state.tab='queue';state.queueView='drafts';}
   if(!state.workspaceVersion){
@@ -672,6 +731,10 @@ function initializeWorkspace(){
     }
     state.workspaceVersion=1;
   }
+  for(const row of state.receipts){
+    row.updates??=[];
+    row.updates.forEach((form,i)=>{form.updateId??=receiptLabel(row.id)+'-'+(i+1);});
+  }
   if(state.workspaceVersion===1){
     for(const row of state.receipts){
       if(row.form.target||row.form.rect)continue;
@@ -688,77 +751,81 @@ function initializeWorkspace(){
     if(raw&&state.groupSync==='同期済み')state.groups=JSON.parse(raw);
   }catch{state.groupSync='同期失敗';}
   for(const [key,records] of Object.entries(state.history)){
-    if(key.startsWith('function-')&&records.at(-1)?.regression==='確認中')simulateRegression(records.at(-1));
+    if(key.startsWith('design-')){
+      const latest=reviewRecord(key),ai=lastRegression(key);
+      if(latest?.result==='合格'&&latest.version!==state.loaded&&(ai?.version!==state.loaded||ai.regression==='確認中'))simulateRegression(key,state.loaded);
+      continue;
+    }
+    const manual=lastHumanPass(key),ai=lastRegression(key);
+    if(manual&&(!ai||ai.version!==state.loaded||ai.regression==='確認中'))simulateRegression(key,state.loaded);
   }
   if(state.groupSync==='送信中')syncGroups();
   saveProgress();
 }
-function card(item,draft){
-  const f=item.form, title=draft?titleOf(f):item.title;
-  const meta=draft?selectionLabel(f)+' · 添付 '+f.files.length+' 件':receiptLabel(item.id)+' · '+item.scene+' · '+orientations[item.orientation];
-  const label=draft?'下書き':statusNames[item.state];
+function card(item,draft,parent=null){
+  const f=item.form,title=draft?titleOf(f):item.title;
+  const id=draft?String(item.id):parent?f.updateId:receiptLabel(item.id);
+  const meta=draft?selectionLabel(f)+' · 添付 '+f.files.length+' 件':id+' · '+item.scene+' · '+orientations[item.orientation];
+  const kind=draft?'draft':'sent',status=draft?'draft':item.state;
+  const active=state.cardView?.kind===kind&&state.cardView.id===id;
   const copy='<strong title="'+escape(title)+'">'+escape(title)+'</strong><small title="'+escape(meta)+'">'+escape(meta)+'</small>';
-  const selectable=selectedIds(f).length||f.rect;
-  const kind=draft?'draft':'sent';
-  const main=selectable?'<button type="button" class="request-copy card-select" data-action="focus-'+kind+'-'+item.id+'">'+copy+'</button>':'<div class="request-copy">'+copy+'</div>';
-  return '<li>'+main+'<div class="queue-status"><span class="badge '+(draft?'draft':item.state)+'">'+label+'</span>'+button('詳細',(draft?'draft-info-':'sent-detail-')+item.id,'more-btn')+'</div></li>';
+  return '<li><button type="button" class="request-copy card-select" data-action="focus-'+kind+'-'+id+'" aria-pressed="'+active+'">'+copy+'</button>'+
+    '<div class="queue-status"><span class="badge '+status+'">'+(draft?'下書き':statusNames[status])+'</span></div></li>';
 }
-function focusCard(item){
-  if(!item)return;
-  const source=item.form,ids=selectedIds(source);
-  if(!ids.length&&!source.rect)return;
-  const f=state.form;
-  state.orientation=(source.rect&&source.rangeOrientation)||item.orientation||state.orientation;
-  f.rect=source.rect?clone(source.rect):null;
-  f.rangeScene=f.rect?(source.rangeScene||item.scene||state.scene):null;
-  f.rangeOrientation=f.rect?state.orientation:null;
-  f.referenceFields={};
-  for(const [direction,values] of Object.entries(source.referenceFields||{})){
-    f.referenceFields[direction]=Object.fromEntries(ids.filter(id=>values[id]).map(id=>[id,clone(values[id])]));
-  }
-  for(const [direction,values] of Object.entries(source.edits||{})){
-    const defaults=f.referenceFields[direction]??={};
-    for(const id of ids)if(values[id])defaults[id]={...defaults[id],...values[id]};
-  }
+function leaveCard(){
+  if(!state.cardView)return;
+  Object.assign(state,state.composeReturn);
+  state.cardView=null;
+  state.composeReturn=null;
+}
+function focusCard(kind,id){
+  const draft=kind==='draft';
+  const row=draft?state.drafts.find(d=>String(d.id)===id):state.receipts.find(r=>receiptLabel(r.id)===id||r.updates.some(u=>u.updateId===id));
+  if(!row||(state.cardView?.kind===kind&&state.cardView.id===id))return;
+  const update=draft?null:row.updates.find(u=>u.updateId===id);
+  const source=update||row.form;
+  if(!state.cardView)state.composeReturn={form:state.form,orientation:state.orientation,scene:state.scene,development:state.development};
+  state.cardView={kind,id,parent:row.id};
+  state.form=clone(source);
+  state.orientation=source.rangeOrientation&&source.rect?source.rangeOrientation:update?.orientation||row.orientation||'portrait';
   const scenes=selectionScenes(source);
-  state.scene=f.rangeScene||(scenes.includes(item.scene)?item.scene:scenes[0])||item.scene||state.scene;
-  state.development=true;
-  setSelection(ids);
-  if(matchMedia('(max-width:700px)').matches)selectTab('compose');
-  else{
-    renderPanel();
-    const kind=state.queueView==='drafts'?'draft':'sent';
-    $('[data-action="focus-'+kind+'-'+item.id+'"]')?.focus({preventScroll:true});
-  }
+  const savedScene=update?.scene||row.scene||'町の俯瞰';
+  state.scene=scenes.length&&!scenes.includes(savedScene)?source.rangeScene||scenes[0]:savedScene;
+  state.development=Boolean(selectedIds(source).length||source.rect||(update?.development??row.development??true));
+  if(matchMedia('(max-width:700px)').matches)state.tab='compose';
+  clearProblem();renderPanel();
 }
 function renderQueue(){
   const drafts=state.queueView==='drafts';
   const switches='<div class="segments" aria-label="依頼の表示">'+[['sent','送信済み'],['drafts','下書き']].map(([v,t])=>'<button type="button" data-action="view-'+v+'" aria-pressed="'+(state.queueView===v)+'">'+t+'</button>').join('')+'</div>';
   const auto='<div class="automation-row"><span class="auto-state '+(state.paused?'off':'')+'"><b aria-hidden="true">'+(state.paused?'−':'●')+'</b> Codex自動改修 '+(state.paused?'OFF':'ON')+'</span>'+button(state.paused?'Codex改修再開':'Codex改修停止','pause')+'</div>';
-  const cards=(drafts?state.drafts:state.receipts).map(item=>card(item,drafts));
-  $('#side-content').innerHTML=switches+auto+(cards.length?'<ul class="requests request-cards">'+cards.join('')+'</ul>':'<p class="helper">下書きはありません。</p>');
+  const cards=drafts?state.drafts.map(d=>card(d,true)):state.receipts.flatMap(row=>{
+    const updates=row.updates.map(form=>card({...row,form,title:titleOf(form),
+      scene:form.scene||row.scene,orientation:form.orientation||row.orientation},false,row));
+    return [card(row,false),...updates];
+  });
+  $('#side-content').innerHTML=switches+auto+(cards.length?'<ul class="requests request-cards">'+cards.join('')+'</ul>':'<p class="helper">'+(drafts?'下書き':'送信済みの依頼')+'はありません。</p>');
 }
-function showDraft(id){
-  const d=state.drafts.find(x=>x.id===id);if(!d)return;
-  const summary='<p>下書き · '+escape(selectionLabel(d.form))+'</p><p class="note-body">'+escape(d.form.body||titleOf(d.form))+'</p>'+filesList(d.form.files,false);
-  showDialog(titleOf(d.form),summary,[['破棄',()=>showDialog('下書きを破棄','<p>'+escape(titleOf(d.form))+' を破棄しますか？</p>',[['破棄する',()=>{
-    state.drafts=state.drafts.filter(x=>x.id!==id);modal().close();renderPanel();saveProgress();
-  }]])],['編集を開く',()=>{modal().close();openDraft(id);},'primary']]);
+function discardDraft(){
+  const id=state.cardView.parent;
+  showDialog('下書きを破棄','<p>'+escape(titleOf(state.form))+' を破棄しますか？</p>',[['破棄する',()=>{
+    state.drafts=state.drafts.filter(d=>d.id!==id);
+    modal().close();selectTab('drafts');saveProgress();
+  }]]);
 }
 function askCancel(row){
-  delete modal().dataset.receipt;
   showDialog('未着手の依頼を取消', '<p>'+receiptLabel(row.id)+' '+escape(row.title)+'</p>',[['取消を申請',()=>{
     if(['checking','waiting'].includes(row.state)){row.state='cancelling';row.cancelNote='取消処理中';finishCancel(row);}
     else row.cancelNote='取消不成立 · 既に着手したため取り消せません。';
-    renderPanel();modal().close();saveProgress();
+    renderPanel();modal().close();say(row.cancelNote);saveProgress();
   }]]);
 }
 function finishCancel(row){
   setTimeout(()=>{
     if(row.state!=='cancelling')return;
     row.state='cancelled';row.cancelNote='取消成立 · 改修対象から外しました。';
-    if(state.tab==='queue')renderQueue();
-    if(modal().open&&modal().dataset.receipt===String(row.id))showReceipt(row.id);
+    refreshRequestUI();
+    say(row.cancelNote);
     saveProgress();
   },600);
 }
@@ -767,12 +834,14 @@ function resolveStatus(row){
   renderPanel();modal().close();processQueue();saveProgress();
 }
 function handleWorkspaceAction(action){
-  if(action.startsWith('focus-sent-'))focusCard(state.receipts.find(r=>r.id===Number(action.slice(11))));
-  else if(action.startsWith('focus-draft-'))focusCard(state.drafts.find(r=>r.id===Number(action.slice(12))));
-  else if(action.startsWith('sent-detail-'))showReceipt(Number(action.slice(12)));
+  if(action.startsWith('focus-sent-'))focusCard('sent',action.slice(11));
+  else if(action.startsWith('focus-draft-'))focusCard('draft',action.slice(12));
+  else if(action==='resume-test')runTest(state.form.testIndex,true);
+  else if(action==='leave-card'){leaveCard();selectTab('queue');}
+  else if(action==='discard-draft')discardDraft();
+  else if(action==='cancel-selected'){const row=selectedReceipt();if(canCancel(row))askCancel(row);}
   else if(action==='group-manager')openGroups();
-  else if(action.startsWith('view-')){state.queueView=action.slice(5);renderQueue();}
-  else if(action.startsWith('draft-info-'))showDraft(Number(action.slice(11)));
+  else if(action.startsWith('view-')){leaveCard();state.queueView=action.slice(5);clearProblem();renderPanel();}
   else if(action==='through-play'){modal().close();state.development=false;state.scene='町の俯瞰';selectTab('compose');say('通しプレイを開始した');}
   else return false;
   return true;
@@ -787,7 +856,7 @@ function renderPanel() {
 }
 
 function submitReady() {
-  return !fileRead && Boolean(draftReady());
+  return !sentView()&&!fileRead&&Boolean(draftReady())&&(!state.form.related||state.receipts.some(r=>r.id===state.form.related&&r.state==='running'));
 }
 
 function updateSend() {
@@ -803,37 +872,11 @@ function draftReady() {
 function saveDraft() {
   if(fileRead){say('画像を読み込み中');return;}
   if(!draftReady()){say('改修内容や参考画像を入力してから保存できる。');return;}
-  state.drafts.unshift({id:state.nextDraft++,form:clone(state.form),scene:state.scene,orientation:state.orientation});
-  state.form=fresh();
+  const saved={form:clone(state.form),orientation:state.orientation,scene:state.scene,development:state.development};
+  if(state.cardView?.kind==='draft')Object.assign(state.drafts.find(d=>d.id===state.cardView.parent),saved);
+  else{state.drafts.unshift({id:state.nextDraft++,...saved});state.form=fresh();}
   selectTab('drafts');
-  say('下書きを保存した');
-}
-
-function openDraft(id) {
-  const draft=state.drafts.find(item=>item.id===id);
-  if(!draft)return;
-  const restore=()=>{
-    if(draftReady())state.drafts.unshift({id:state.nextDraft++,form:clone(state.form),scene:state.scene,orientation:state.orientation});
-    state.form=clone(draft.form);
-    if(draft.orientation||state.form.rangeOrientation)state.orientation=draft.orientation||state.form.rangeOrientation;
-    if(draft.scene)state.scene=draft.scene;
-    if(state.form.target||state.form.rect)state.development=true;
-    state.drafts=state.drafts.filter(item=>item.id!==id);
-    modal().close();
-    selectTab('compose');
-    say('下書きを開いた');
-  };
-  if(draftReady()){
-    showDialog('下書きを開く','<p>入力中の内容も下書きに保存して、選んだ下書きを開く。</p>',[['保存して開く',restore,'primary']]);
-  }else{
-    state.form=clone(draft.form);
-    if(draft.orientation||state.form.rangeOrientation)state.orientation=draft.orientation||state.form.rangeOrientation;
-    if(draft.scene)state.scene=draft.scene;
-    if(state.form.target||state.form.rect)state.development=true;
-    state.drafts=state.drafts.filter(item=>item.id!==id);
-    selectTab('compose');
-    say('下書きを開いた');
-  }
+  say('下書きを保存した');saveProgress();
 }
 
 function imageFile(file) {
@@ -846,6 +889,7 @@ function imageFile(file) {
 }
 
 async function attach(files) {
+  if(sentView())return;
   const form=state.form;
   const allowed=files.filter(file=>/^image\/(png|jpeg|gif|webp)$/.test(file.type)&&file.size<=3*1024*1024);
   if(!allowed.length){say('3 MB以下のPNG・JPEG・GIF・WebPを追加できる。');return;}
@@ -870,7 +914,9 @@ function send() {
   state.queueView='sent';
   const form=clone(state.form);
   const related=state.receipts.find(row=>row.id===form.related);
+  if(state.cardView?.kind==='draft')state.drafts=state.drafts.filter(d=>d.id!==state.cardView.parent);
   if(related?.state==='running'){
+    form.scene=state.scene;form.orientation=state.orientation;form.development=state.development;
     form.updateId=receiptLabel(related.id)+'-'+(related.updates.length+1);
     related.updates.push(form);
     state.form=fresh();
@@ -878,7 +924,7 @@ function send() {
     say('追加指示を受付済み。実行中の依頼に表示した');
     return;
   }
-  const row={id:state.nextReceipt++,title:titleOf(form),scene:state.scene,orientation:state.orientation,form,state:'checking',updates:[]};
+  const row={id:state.nextReceipt++,title:titleOf(form),scene:state.scene,orientation:state.orientation,development:state.development,form,state:'checking',updates:[]};
   state.receipts.unshift(row);
   state.form=fresh();
   selectTab('queue');
@@ -907,23 +953,18 @@ function processQueue() {
   row.dueAt=Date.now()+(row.remainingMs??6500);
   delete row.remainingMs;
   saveProgress();
-  if(state.tab==='queue')renderQueue();
-  if(modal().open&&modal().dataset.receipt===String(row.id))showReceipt(row.id);
+  refreshRequestUI();
   finishTimer=window.setTimeout(()=>{
     row.state='ready';
     row.version=state.nextVersion++;
     markAffected(row);
     row.result=row.form.body?'指摘「'+row.title+'」を検証版に反映（デモ）':selectionLabel(row.form)+'の設定を検証版に反映（デモ）';
-    renderTabs();
     state.parents.set(row.version,state.served);
     state.served=row.version;
     delete row.dueAt;
     finishTimer=null;
-    if(state.tab==='queue'){
-      renderQueue();
-      say(receiptLabel(row.id)+' を試遊版に実装した。画面の再読み込みで反映される');
-    }
-    if(modal().open&&modal().dataset.receipt===String(row.id))showReceipt(row.id);
+    if(state.tab==='queue')say(receiptLabel(row.id)+' を試遊版に実装した。画面の再読み込みで反映される');
+    refreshRequestUI();
     processQueue();
     saveProgress();
   },Math.max(0,row.dueAt-Date.now()));
@@ -939,6 +980,7 @@ function pauseRunning() {
 }
 
 function showDialog(title,body,actions=[],{closeLast=false,onClose=null}={}) {
+  $('#dialog-title').classList.remove('design-heading');
   $('#dialog-title').textContent=title;
   $('#dialog-body').innerHTML=body;
   const area=$('#dialog-buttons');
@@ -956,7 +998,7 @@ function showDialog(title,body,actions=[],{closeLast=false,onClose=null}={}) {
   }
   if(!modal().open)modal().showModal();
 }
-modal().addEventListener('close',()=>{delete modal().dataset.receipt;});
+
 
 const reviewScenes={
   '町の俯瞰':['menu','resources','center'],
@@ -972,6 +1014,10 @@ const sceneObjectUI={
 };
 function sceneContent(scene){
   const content={
+    '民家の建設':'<div class="mini-menu">建築　›　民家</div><article><strong>民家を建設</strong><p>建設位置を選択</p></article>',
+    '建設の取消':'<div class="mini-menu">建築　›　建設中の民家</div><article><strong>建設の取消</strong><p>建設を取り消す</p></article>',
+    '民家のLvUP':'<div class="mini-menu">建築　›　民家</div><article><strong>民家のLvUP</strong><p>Lv.1 → Lv.2</p></article>',
+    '民家の稼働停止':'<div class="mini-menu">建築　›　民家</div><article><strong>民家の稼働</strong><p>稼働を停止する</p></article>',
     'メニュー':'<div class="mini-menu">町民一覧　 建築　 資源内訳</div>',
     '世帯・町民の詳細':'<div class="mini-menu">メニュー　›　町民一覧</div><article><strong>町民の詳細</strong><p>'+sceneObjectUI.household+'</p><p>世帯 01　／　住民 2人</p></article>',
     '民家の撤去確認':'<div class="mini-menu">建築　›　民家</div><article><strong>民家を撤去しますか？</strong><p>戻る　　'+sceneObjectUI.remove+'</p></article>',
@@ -1003,7 +1049,7 @@ function reviewSummary(kind,i){
 }
 function allReviewed(){
   return ['function','design'].every(kind=>checkItems[kind].every((_,i)=>reviewSummary(kind,i)==='確認済み')) &&
-    checkItems.function.every((_,i)=>reviewRecord(reviewKey('function',i,''))?.regression==='合格');
+    checkItems.function.every((_,i)=>lastRegression(reviewKey('function',i,''))?.regression==='合格');
 }
 function renderChecks(){
   const kinds=[['function','機能単体テスト'],['design','デザイン確認']];
@@ -1015,45 +1061,93 @@ function renderChecks(){
   }).join('');
   $('#side-content').innerHTML='<div class="check-views">'+views+'</div>'+(allReviewed()?'<div class="play-prompt"><p>必要な確認が完了しました。</p>'+button('通しプレイへ','through-play','primary')+'</div>':'')+'<ul class="requests request-cards">'+list+'</ul>';
 }
+function latestInBuild(key,entries,predicate){
+  for(let v=state.loaded;v;v=state.parents.get(v)){
+    const match=(entries[key]||[]).findLast(r=>r.version===v&&predicate(r));
+    if(match)return match;
+  }
+  return null;
+}
+function lastHumanPass(key){return latestInBuild(key,state.history,r=>r.source==='本人'&&r.result==='合格');}
+function lastRegression(key){
+  // Older sessions kept regression outcomes on the corresponding manual test.
+  const all={[key]:[...(state.history[key]||[]),...(state.regressions[key]||[])]};
+  return latestInBuild(key,all,r=>Boolean(r.regression));
+}
 function reviewHistory(key){
-  const record=reviewRecord(key);
+  const record=reviewRecord(key),pass=lastHumanPass(key),ai=lastRegression(key);
   const label=!record?'未確認':record.result==='合格'&&record.version!==state.loaded?'合格引継ぎ':record.result;
-  const lines=['<p class="review-meta">'+version(state.loaded)+' · '+label+'</p>'];
-  const history=state.history[key]||[];
-  if(record)lines.push('<p class="helper">本人確認 '+(record.source==='本人'?version(record.version)+' · '+record.result:'再確認が必要')+' ／ AI回帰（模擬） '+(record.regression||'未確認')+'</p>');
-  if(history.length)lines.push('<details><summary>確認履歴</summary>'+history.slice().reverse().map(r=>'<p>'+version(r.version)+' · '+r.source+' · '+r.result+(r.regression?' ／ AI回帰（模擬） '+r.regression:'')+'</p>').join('')+'</details>');
+  const lines=['<p class="review-meta">'+version(state.loaded)+' · '+label+'</p>',
+    '<p>本人の最終合格　'+(pass?version(pass.version):'未確認')+'</p>'];
+  if(key.startsWith('function-'))lines.push('<p>AI回帰（模擬）　'+(ai?version(ai.version)+' · '+ai.regression:'未確認')+'</p>');
+  const history=[...(state.history[key]||[]).map(r=>({v:r.version,text:r.source+' · '+r.result+(r.regression?' ／ AI回帰（模擬） '+r.regression:'')})),
+    ...(state.regressions[key]||[]).map(r=>({v:r.version,text:'AI回帰（模擬） · '+r.regression}))];
+  if(history.length)lines.push('<details><summary>確認履歴</summary>'+history.reverse().sort((a,b)=>b.v-a.v).map(r=>'<p>'+version(r.v)+' · '+r.text+'</p>').join('')+'</details>');
   return lines.join('');
 }
 function recordReview(kind,i,id,result){
   const key=reviewKey(kind,i,id);
-  (state.history[key]??=[]).push({version:state.loaded,source:'本人',result,regression:null});
-  if(kind==='function'&&result==='合格')simulateRegression(state.history[key].at(-1));
+  (state.history[key]??=[]).push({version:state.loaded,source:'本人',result});
+  if(kind==='function'&&result==='合格')simulateRegression(key,state.loaded);
   renderChecks();saveProgress();
 }
-function simulateRegression(record){
+function simulateRegression(key,build){
+  const records=state.regressions[key]??=[];
+  let record=records.find(r=>r.version===build);
+  if(!record){record={version:build};records.push(record);}
   record.regression='確認中';
   setTimeout(()=>{
     record.regression='合格';
     if(state.tab==='checks')renderChecks();
+    const verdict=$('[data-verdict]');
+    if(verdict?.dataset.verdict===key)verdict.textContent=designVerdict(key);
+    const current=document.querySelector('[data-test-history]');
+    if(current?.dataset.testHistory===key)current.innerHTML=reviewHistory(key);
     saveProgress();
   },450);
+}
+function testHistory(i){
+  const key=reviewKey('function',i,'');
+  return '<div data-test-history="'+key+'">'+reviewHistory(key)+'</div>';
 }
 function openCheck(i){
   if(state.checkKind==='design'){designReview(i,0);return;}
   const name=checkItems.function[i];
-  showDialog(name,reviewHistory(reviewKey('function',i,'')),[['試遊を開始',()=>runTest(i),'primary']]);
+  showDialog(name,testHistory(i),[['試遊を開始',()=>runTest(i),'primary']]);
 }
-function runTest(i){
+const testScenes=[
+  ['町の俯瞰','center'],['民家の建設','center'],['建設の取消','center'],['民家のLvUP','center'],
+  ['民家の撤去確認','remove'],['民家の稼働停止','center'],['世帯・町民の詳細','household'],['資源内訳','balance']
+];
+function runTest(i,replay=false){
   const name=checkItems.function[i];
-  showDialog(name,'<p>'+name+' · 試遊デモ</p>',[[name,()=>{
-    showDialog(name+' · テスト終了','<p>終了地点に到達しました。</p>'+reviewHistory(reviewKey('function',i,'')),[
-      ['再試遊',()=>runTest(i)],['合格して終了',()=>{
+  const [scene,id]=testScenes[i];
+  const direction=state.orientation;
+  const preview='<div class="design-preview '+direction+'"><img alt="'+escape(scene)+'" src="'+assets[direction]+'"><div class="scene-sample">'+sceneContent(scene)+'</div></div>';
+  const actions=[[name,()=>{
+    showDialog(name+' · テスト終了','<p>終了地点に到達しました。</p>'+testHistory(i),[
+      ['再試遊',()=>runTest(i,true)],['合格して終了',()=>{
         recordReview('function',i,'','合格');
         modal().close();
-        $('[data-action="check-open-'+i+'"]').focus({preventScroll:true});
+        if(state.form.testIndex===i){delete state.form.testIndex;selectTab('checks');}
+        $('[data-action="check-open-'+i+'"]')?.focus({preventScroll:true});
       },'primary']]);
     $('#dialog-buttons button').hidden=true;
-  },'primary']]);
+  },'primary']];
+  if(replay)actions.push(['開発モードへ',()=>{
+    modal().close();selectTab('compose');
+    if(draftReady())state.drafts.unshift({id:state.nextDraft++,form:clone(state.form),orientation:state.orientation,scene:state.scene});
+    state.form=fresh();state.form.testIndex=i;state.scene=scene;state.development=true;
+    setSelection([id]);renderPanel();saveProgress();$('#note').focus();
+  }]);
+  showDialog(name,preview,actions);
+}
+function designVerdict(key){
+  const latest=reviewRecord(key);
+  if(latest?.result!=='合格')return '未確認';
+  const ai=lastRegression(key);
+  if(ai?.version===state.loaded&&ai.regression==='合格'&&latest.version!==state.loaded)return 'AI回帰合格（'+version(ai.version)+'）';
+  return latest.version===state.loaded?'合格':'未確認';
 }
 function designReview(i,part){
   const name=checkItems.design[i], [scene,orient]=name.split(' · ');
@@ -1061,22 +1155,27 @@ function designReview(i,part){
   const ids=reviewParts('design',i),id=ids[part];
   const preview='<div class="design-preview '+direction+'"><img alt="'+escape(name)+'" src="'+assets[direction]+'"><div class="scene-sample">'+sceneContent(scene)+'</div><i style="'+rectStyle(targets[id][direction])+'"></i></div>';
   const key=reviewKey('design',i,id);
-  function jump(delta){
-    let j=i,k=part+delta;
-    if(k===ids.length){j++;k=0;}
-    if(k<0){j--;if(j>=0)k=reviewParts('design',j).length-1;}
-    if(j<0||j===checkItems.design.length){modal().close();return;}
-    designReview(j,k);
-  }
-  const actions=[];
-  if(i||part)actions.push(['前へ',()=>jump(-1)]);
-  actions.push(['次へ',()=>jump(1)],['要修正・再指摘',()=>{
+  const actions=[['OK',()=>{
+    recordReview('design',i,id,'合格');
+    if(part+1<ids.length)designReview(i,part+1);
+    else if(i+1<checkItems.design.length)designReview(i+1,0);
+    else modal().close();
+  },'primary'],['要修正',()=>{
     recordReview('design',i,id,'要修正');
     if(draftReady())state.drafts.unshift({id:state.nextDraft++,form:clone(state.form),orientation:state.orientation,scene:state.scene});
     state.form=fresh();state.scene=scene;state.orientation=direction;state.development=true;setSelection([id]);
     modal().close();selectTab('compose');$('#note').focus();
-  }],['OK・次へ',()=>{recordReview('design',i,id,'合格');jump(1);},'primary']);
-  showDialog(name,preview+'<p><strong>確認対象　'+targets[id].name+'</strong>　'+(part+1)+' / '+ids.length+'</p>'+reviewHistory(key),actions);
+  }]];
+  const target='<div class="design-target"><strong>確認対象：'+escape(targets[id].name)+'</strong><span data-verdict="'+key+'">'+designVerdict(key)+'</span></div>';
+  const history=reviewHistory(key);
+  const historyAt=history.indexOf('<details>');
+  showDialog(name,target+preview+(historyAt>=0?history.slice(historyAt):''),actions,{closeLast:true});
+  const title=$('#dialog-title');
+  title.classList.add('design-heading');
+  const count=document.createElement('span');
+  count.dataset.progress='';
+  count.textContent=(part+1)+' / '+ids.length;
+  title.append(count);
 }
 function markAffected(row){
   const ids=selectedIds(row.form);
@@ -1092,14 +1191,6 @@ function markAffected(row){
   }
 }
 
-function showReceipt(id) {
-  const row=state.receipts.find(item=>item.id===id);
-  if(!row)return;
-  modal().dataset.receipt=String(id);
-  const instructions=[row.form,...row.updates].map(f=>'<p class="sent-instruction note-body">'+escape(f.body)+'</p>').join('');
-  const actions=['checking','waiting'].includes(row.state)?[['取消',()=>askCancel(row)]]:[];
-  showDialog('送信した指示文',instructions,actions);
-}
 
 function handle(action) {
   if(handleWorkspaceAction(action))return;
@@ -1109,7 +1200,7 @@ function handle(action) {
     syncFields();renderPanel();
   }else if(action==='development'){
     state.development=!state.development;
-    if(state.development)selectTab('compose');
+    if(state.development&&!state.cardView)selectTab('compose');
     else renderPanel();
   }else if(action==='clear-target'){
     setSelection([]);
@@ -1127,7 +1218,6 @@ function handle(action) {
     renderCompose();
   }else if(action==='send')send();
   else if(action==='save-draft')saveDraft();
-  else if(action.startsWith('draft-'))openDraft(Number(action.slice(6)));
   else if(action==='check-open')return;
   else if(action.startsWith('check-open-'))openCheck(Number(action.slice(11)));
   else if(action.startsWith('check-')){
@@ -1144,11 +1234,7 @@ function handle(action) {
     const row=state.receipts.find(r=>r.id===Number(action.slice(8)));
     if(row&&['attention','unknown'].includes(row.state)){
       showDialog(statusNames[row.state],'<p>'+escape(row.title)+'</p>',[['状態を再確認',()=>resolveStatus(row)]]);
-    }else if(row)showReceipt(row.id);
-  }
-  else if(action==='unlink'){
-    state.form.related=null;
-    renderCompose();
+    }else if(row)focusCard('sent',receiptLabel(row.id));
   }
 }
 
@@ -1162,7 +1248,7 @@ function boxBetween(a,b) {
 }
 $('#game-overlay').addEventListener('pointerdown',event=>{
   const layer=event.target.closest('.range-layer');
-  if(!layer||event.button!==0||drag)return;
+  if(sentView()||!layer||event.button!==0||drag)return;
   event.preventDefault();
   const tool=event.target.closest('[data-transform]')?.dataset.transform;
   drag={pointer:event.pointerId,layer,point:ratioPoint(event,layer,!tool),x:event.clientX,y:event.clientY,
@@ -1173,7 +1259,7 @@ $('#game-overlay').addEventListener('pointerdown',event=>{
 $('#game-overlay').addEventListener('keydown',event=>{
   const tool=event.target.dataset.transform;
   const keyMap={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[1,-1],ArrowDown:[1,1]};
-  if(!tool||!keyMap[event.key])return;
+  if(sentView()||!tool||!keyMap[event.key])return;
   event.preventDefault();
   const [axis,delta]=keyMap[event.key],key=(tool==='move'?['x','y']:['width','height'])[axis];
   for(const id of selectedIds().filter(visibleObject)){
@@ -1235,6 +1321,7 @@ document.addEventListener('click',event=>{
   saveProgress();
 });
 document.addEventListener('input',event=>{
+  if(sentView())return;
   if(event.target.id==='note'){
     state.form.body=event.target.value;
     updateSend();
@@ -1249,6 +1336,7 @@ document.addEventListener('input',event=>{
 });
 document.addEventListener('change',event=>{
   const input=event.target;
+  if(input.id==='related-id'){state.form.related=input.value?Number(input.value):null;renderActions();}
   if(input.matches('.target-scenes')){state.scene=input.value;renderPanel();}
   if(input.dataset.field==='opacity' && (input.validity.rangeUnderflow || input.validity.rangeOverflow)){
     input.value=state.form.fields.opacity*100;
