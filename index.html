@@ -10,8 +10,8 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Yu Gothic",sans-serif}
 h1,h2,h3,p{margin:0}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;background:#2c2b32;border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-weight:600;line-height:1.45}button:hover:enabled{background:var(--hover);border-color:#72707c}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}[hidden]{display:none!important}
 html,body{height:100%;overflow:hidden}
-.layout{height:100dvh;display:grid;grid-template-columns:var(--sidebar-width,clamp(148px,14vw,236px)) min(46.04dvh,43vw) minmax(0,1fr)}
-.layout:has(.game.landscape){grid-template-columns:var(--sidebar-width,clamp(148px,14vw,236px)) min(48vw,216.6dvh) minmax(0,1fr)}
+.layout{height:100dvh;display:grid;grid-template-columns:max(var(--sidebar-min,0px),var(--sidebar-width,clamp(148px,14vw,236px))) min(46.04dvh,43vw) minmax(0,1fr)}
+.layout:has(.game.landscape){grid-template-columns:max(var(--sidebar-min,0px),var(--sidebar-width,clamp(148px,14vw,236px))) min(48vw,216.6dvh) minmax(0,1fr)}
 .sidebar,.stage,.developer{min-width:0;min-height:0}
 .sidebar{display:flex;flex-direction:column;background:#1a191f;border-right:1px solid var(--line);overflow:hidden}
 .site{padding:16px;border-bottom:1px solid var(--line)}.brand,.stage-name,.stage-controls,.orient,.footer-buttons,.queue-status,.switch-row{display:flex;gap:8px;align-items:center}.brand img{width:36px;height:36px}.brand strong{font-size:20px;white-space:nowrap}.brand span,.stage-footer,.helper,.context-note,.card-list small,.requests small{color:var(--muted);font-size:12px}.brand span{font-weight:600}
@@ -30,7 +30,7 @@ html,body{height:100%;overflow:hidden}
 .developer{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;background:var(--panel);border-left:1px solid var(--line);overflow:hidden}
 .panel-top{padding:14px 20px}.panel-top{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line)}.panel-top h1{font-size:20px;white-space:nowrap}
 .content{padding:14px 20px 0;display:grid;gap:12px;min-width:0}
-.details-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 20px}
+.details-scroll{container-type:inline-size;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 20px}
 .selection-panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
 .selection-panels section{min-width:0}
 .selection-panels h3{font-size:13px}
@@ -51,7 +51,7 @@ html,body{height:100%;overflow:hidden}
 @container (max-width:370px){.prop{grid-template-columns:minmax(0,1fr);gap:3px;padding:6px 4px}.prop label{font-size:12px}.number-box{min-height:44px}}
 .range-preview canvas{display:block;max-width:100%;max-height:230px;margin:10px auto;object-fit:contain}.panel-footer{padding:4px 20px;border-top:1px solid var(--line)}.footer-buttons,.dialog-actions{display:flex;justify-content:flex-end;gap:8px}.primary,.primary:hover:enabled{background:#c8adee;color:#211a2b;border-color:#b798df}.status-bar{font-size:11px;overflow-wrap:anywhere;color:var(--accent)}.status-bar:not(:empty){padding:3px 12px}
 dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:18px;width:min(500px,92vw)}dialog::backdrop{background:#08080bb5}dialog h2{font-size:18px;margin-bottom:12px}.dialog-body{display:grid;gap:10px;max-height:55vh;overflow:auto}.dialog-actions{flex-wrap:wrap;margin-top:14px}.note-body{white-space:pre-wrap}
-@media(max-width:1050px){.layout,.layout:has(.game.landscape){grid-template-columns:var(--sidebar-width,clamp(130px,16vw,165px)) min(46.04dvh,34vw) minmax(0,1fr)}.panel-top,.panel-footer,.content,.details-scroll{padding-left:12px;padding-right:12px}.stage-controls{gap:4px}.stage-controls button{font-size:12px;padding:4px}.panel-top h1{font-size:17px}.site,.side-content{padding:10px}.brand{flex-wrap:wrap}}
+@media(max-width:1050px){.layout,.layout:has(.game.landscape){grid-template-columns:max(var(--sidebar-min,0px),var(--sidebar-width,clamp(130px,16vw,165px))) min(46.04dvh,34vw) minmax(0,1fr)}.panel-top,.panel-footer,.content,.details-scroll{padding-left:12px;padding-right:12px}.stage-controls{gap:4px}.stage-controls button{font-size:12px;padding:4px}.panel-top h1{font-size:17px}.site,.side-content{padding:10px}.brand{flex-wrap:wrap}}
 @media(max-width:700px){
  .sidebar-divider{display:none}
  .layout,.layout:has(.game.landscape){grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,0.65fr) minmax(0,1fr)}
@@ -71,9 +71,11 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 .auto-state{color:var(--green);font-size:11px;line-height:1.3}.auto-state b{font-size:10px}.auto-state.off{color:#e9c980}.auto-state.off b{font-size:15px;font-weight:900}.automation-row button{font-size:11px;padding:4px 5px}
 .flags{display:flex;flex-wrap:wrap;gap:5px}.flag{font-size:11px!important;color:#f0d396;background:transparent}
 .object-header{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:thin;gap:5px}
+@container (max-width:400px){.selection-panels{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}}
 .object-header>*{white-space:nowrap;flex:none}
 .object-header button{font-size:12px;padding:3px 7px}
-.object-header .flat{margin-left:auto}
+.object-header h3{flex:0 1 auto;min-width:0;margin-right:auto;overflow:hidden;text-overflow:ellipsis}
+@container (max-width:230px){.object-header{padding-inline:4px;gap:3px}.object-header button{padding-inline:3px}}
 .object-list{display:grid;gap:3px}.object-list label{display:flex;align-items:center;gap:10px;padding:7px 8px;border-bottom:1px solid var(--line)}.object-list small,.dialog-body small,.helper{color:var(--muted)}.object-list small{display:block}.dialog-body select,.dialog-body input[type=text]{font:inherit;color:var(--text);border:1px solid var(--line);background:var(--well);border-radius:5px;padding:5px;max-width:100%}.member-list{margin:0;padding-left:20px}
 .transform-handle{position:absolute;z-index:1;padding:0;width:20px;height:20px;font:15px/1 sans-serif;color:#211a2b;background:#f4d489;border:1px solid #3b3228;touch-action:none}.transform-handle[data-transform=move]{cursor:move}.transform-handle[data-transform=size]{cursor:nwse-resize}
 .prop:last-child{grid-column:auto;width:auto}.prop:has(#prop-opacity),.prop:has(#prop-fade){grid-column:1/-1;width:50%}.prop input[type=color]{width:100%;height:35px;padding:2px;border-radius:4px;border:1px solid var(--line);background:var(--well)}
@@ -137,7 +139,7 @@ dialog:has(.group-picker){width:min(700px,96vw)}
 .removal-control{display:inline-block;border:1px solid #90859c;border-radius:4px;padding:1px 7px;background:#383440}
 .resource-totals{font-variant-numeric:tabular-nums}
 .group-members p{padding:8px;font-size:13px}
-.selection-tools{display:flex;gap:6px;flex-wrap:wrap}
+.selection-tools{display:flex;justify-content:flex-end;gap:6px}
 @media(max-width:540px){
   dialog:has(.group-picker){padding:12px}
   .group-picker{gap:6px;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr)}
@@ -417,7 +419,7 @@ function objectInspector(ready){
   const scenes=selectionScenes(state.form);
   const sceneSwitch=scenes.length>1?'<select class="target-scenes" aria-label="選択対象の画面">'+scenes.map(s=>'<option '+(s===state.scene?'selected':'')+'>'+escape(s)+'</option>').join('')+'</select>':'';
   const title=ids.length===1?targets[ids[0]].name+'：設定値':ids.length?ids.length+'件の共通設定':'Object選択';
-  return '<section class="object-card" aria-label="Object選択"><div class="target-row object-header"><h3>'+title+'</h3>'+
+  return '<section class="object-card" aria-label="Object選択"><div class="target-row object-header"><h3 title="'+escape(title)+'">'+title+'</h3>'+
     (ready?button('グループ選択','group-manager'):'')+
     (ids.length?button('選択を解除','clear-target','flat'):'')+'</div>'+sceneSwitch+
     (ids.length?'<div class="props">'+keys.map(k=>propertyControl(k,ids)).join('')+'</div>':'')+'</section>';
@@ -440,10 +442,8 @@ function syncGroups(){
   },550);
 }
 function renderGroupSync(){
-  const status=$('[data-group-sync]');
-  if(!status)return;
-  status.textContent='Drive同期（デモ） '+state.groupSync;
-  $('[data-sync-retry]').hidden=state.groupSync!=='同期失敗';
+  const retry=$('[data-sync-retry]');
+  if(retry)retry.hidden=state.groupSync!=='同期失敗';
 }
 function previewObject(id){
   return '<span class="object-preview" aria-hidden="true">'+(sceneObjectUI[id]||'<canvas data-preview="'+id+'"></canvas>')+'</span>';
@@ -455,14 +455,11 @@ function openGroups(id='*'){
   const groupButtons=[{id:'*',name:'全て'},...state.groups].map(g=>
     '<button type="button" data-group="'+escape(g.id)+'" aria-pressed="'+(g.id===(group?.id||'*'))+'">'+escape(g.name)+'</button>').join('');
   const rows=ids.map(key=>'<label class="object-option"><input type="checkbox" data-object="'+key+'" '+(selected.includes(key)?'checked':'')+'><span>'+escape(targets[key].name)+'</span>'+previewObject(key)+'</label>').join('');
-  const actions=[['新規グループ',()=>editGroup()]];
-  actions.push(['編集',group&&(()=>editGroup(group))],['グループ解除',group&&(()=>showDialog('グループを解除','<p>'+escape(group.name)+' の所属を解除します。</p>',[['解除する',()=>{
-    state.groups=state.groups.filter(g=>g.id!==group.id);syncGroups();openGroups();
-  }]]))]);
+  const actions=[['新規グループ',()=>editGroup()],['グループ編集',group&&(()=>editGroup(group))]];
   showDialog('グループ選択','<div class="group-picker"><section><h3>グループ一覧</h3><div class="group-list">'+groupButtons+'</div></section>'+
     '<section><h3>オブジェクト一覧</h3><div class="group-members">'+(rows||'<p>オブジェクトはありません。</p>')+'</div></section></div>'+
-    '<div class="selection-tools"><button type="button" data-select-all>表示中を全選択</button><button type="button" data-clear-all>全解除</button></div>'+
-    '<div><small data-group-sync role="status"></small> <button type="button" data-sync-retry hidden>同期を再試行</button></div>',actions);
+    '<div class="selection-tools"><button type="button" data-select-all>全選択</button><button type="button" data-clear-all>全解除</button></div>'+
+    '<button type="button" data-sync-retry hidden>同期を再試行</button>',actions,{closeLast:true});
   renderGroupSync();
   $('[data-sync-retry]').onclick=()=>{syncGroups();renderGroupSync();};
   const body=$('#dialog-body');
@@ -485,13 +482,18 @@ function openGroups(id='*'){
   }
 }
 function editGroup(g){
-  showDialog(g?'グループを編集':'新規グループ','<label>グループ名 <input type="text" maxlength="50" id="group-name" value="'+escape(g?.name||'')+'"></label>'+objectChecks(Object.keys(targets),g?.members||selectedIds()),[['保存',()=>{
+  const actions=[];
+  if(g)actions.push(['グループ解除',()=>showDialog('グループを解除','<p>'+escape(g.name)+' の所属を解除します。</p>',[['解除する',()=>{
+    state.groups=state.groups.filter(item=>item.id!==g.id);syncGroups();openGroups();
+  }]])]);
+  actions.push(['保存',()=>{
     const name=$('#group-name').value.trim();if(!name){$('#group-name').focus();return;}
     const members=[...$('#dialog-body').querySelectorAll('input[data-object]:checked')].map(el=>el.dataset.object);
     const item={id:g?.id||crypto.randomUUID(),name,members};
     if(g)state.groups[state.groups.indexOf(g)]=item;else state.groups.push(item);
     syncGroups();openGroups(item.id);
-  },'primary']]);
+  },'primary']);
+  showDialog(g?'グループ編集':'新規グループ','<label>グループ名 <input type="text" maxlength="50" id="group-name" value="'+escape(g?.name||'')+'"></label>'+objectChecks(Object.keys(targets),g?.members||selectedIds()),actions);
 }
 
 function renderCompose() {
@@ -797,12 +799,13 @@ function pauseRunning() {
   delete row.dueAt;
 }
 
-function showDialog(title,body,actions=[]) {
+function showDialog(title,body,actions=[],{closeLast=false}={}) {
   $('#dialog-title').textContent=title;
   $('#dialog-body').innerHTML=body;
   const area=$('#dialog-buttons');
   area.replaceChildren();
-  for(const [name,action,kind=''] of [['閉じる',()=>modal().close()],...actions]){
+  const close=['閉じる',()=>modal().close()];
+  for(const [name,action,kind=''] of (closeLast?[...actions,close]:[close,...actions])){
     const control=document.createElement('button');
     control.type='button';
     control.textContent=name;
@@ -1140,7 +1143,8 @@ $('#content').addEventListener('drop',event=>{
 function installSidebarResize() {
   const layout=$('.layout'), sidebar=$('#sidebar'), stage=$('.stage'), divider=$('.sidebar-divider');
   const key='kamihako-ui-demo.sidebar-width';
-  const min=130;
+  const brand=sidebar.querySelector('.brand');
+  let min=130;
   let preferred=null, pointer=null, offset=0;
   try {
     const saved=Number(localStorage.getItem(key));
@@ -1152,8 +1156,13 @@ function installSidebarResize() {
   }
   function update(){
     if(!divider.getClientRects().length)return;
+    const rightPadding=parseFloat(getComputedStyle(brand.parentElement).paddingRight);
+    const border=parseFloat(getComputedStyle(sidebar).borderRightWidth);
+    min=Math.ceil(brand.getBoundingClientRect().right-sidebar.getBoundingClientRect().left+rightPadding+border);
+    layout.style.setProperty('--sidebar-min',min+'px');
     const max=limit();
-    if(preferred!==null)layout.style.setProperty('--sidebar-width',Math.min(preferred,max)+'px');
+    if(preferred!==null)layout.style.setProperty('--sidebar-width',Math.max(min,Math.min(preferred,max))+'px');
+    divider.setAttribute('aria-valuemin',min);
     const width=Math.round(sidebar.getBoundingClientRect().width);
     divider.setAttribute('aria-valuemax',max);
     divider.setAttribute('aria-valuenow',width);
@@ -1195,6 +1204,7 @@ function installSidebarResize() {
   const observer=new ResizeObserver(update);
   observer.observe(layout);
   observer.observe(stage);
+  observer.observe(brand);
   update();
 }
 
