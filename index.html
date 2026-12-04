@@ -14,9 +14,9 @@ html,body{height:100%;overflow:hidden}
 .layout:has(.game.landscape){grid-template-columns:var(--sidebar-width,clamp(148px,14vw,236px)) min(48vw,216.6dvh) minmax(0,1fr)}
 .sidebar,.stage,.developer{min-width:0;min-height:0}
 .sidebar{display:flex;flex-direction:column;background:#1a191f;border-right:1px solid var(--line);overflow:hidden}
-.site{padding:16px;border-bottom:1px solid var(--line)}.brand,.header-info,.stage-name,.stage-controls,.orient,.footer-buttons,.release-actions,.queue-status,.switch-row{display:flex;gap:8px;align-items:center}.brand img{width:36px;height:36px}.brand strong{font-size:20px;white-space:nowrap}.brand span,.build,.stage-footer,.helper,.context-note,.card-list small,.requests small{color:var(--muted);font-size:12px}.brand span{font-weight:600}.header-info{margin-top:10px;flex-wrap:wrap;justify-content:space-between}.build code{margin-left:6px;color:var(--text)}
+.site{padding:16px;border-bottom:1px solid var(--line)}.brand,.header-info,.stage-name,.stage-controls,.orient,.footer-buttons,.queue-status,.switch-row{display:flex;gap:8px;align-items:center}.brand img{width:36px;height:36px}.brand strong{font-size:20px;white-space:nowrap}.brand span,.build,.stage-footer,.helper,.context-note,.card-list small,.requests small{color:var(--muted);font-size:12px}.brand span{font-weight:600}.header-info{margin-top:10px;flex-wrap:wrap;justify-content:space-between}.build code{margin-left:6px;color:var(--text)}
 .tabs{display:grid;gap:4px;padding:10px}.tab{display:flex;align-items:center;justify-content:space-between;text-align:left;border-color:transparent;background:transparent;padding:9px 12px}.tab.active,.mode.on,.orient .on,.check-view[aria-pressed=true]{background:var(--active);color:var(--accent);border-color:#736080}.count,.pill,.badge{display:inline-flex;align-items:center;gap:5px;border-radius:5px;padding:2px 7px;background:#35343e;font-size:11px;white-space:nowrap}.count{color:var(--muted)}.pill,.badge.ready{background:#263b32;color:var(--green)}.pill.paused,.badge.stopped{background:#443825;color:#f2d393}.badge.running{background:var(--active);color:var(--accent)}
-.side-content{overflow:auto;min-height:0;padding:12px;border-top:1px solid var(--line);display:grid;align-content:start;gap:12px}.section-title,.stage-name h2{font-size:16px}.check-views,.requests,.card-list{display:grid;gap:7px;margin:0;padding:0;list-style:none}.check-view,.request-status,.card-list li,.requests li,.scene,.target-row{display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap}.requests li,.card-list li,.release-card,.scene,.context-note,.note-body{border-radius:6px;background:var(--well);padding:10px;border:1px solid var(--line);overflow-wrap:anywhere}.requests strong,.requests small,.card-list small,.label{display:block}.requests strong,.card-list,.check-view,.release-card{font-size:13px}.release-actions,.queue-status{flex-wrap:wrap}.release-actions{margin-top:8px}.side-content button,.flat{font-size:12px}.request-status,.release-actions{align-items:flex-start}.release-card p,.side-content .label{color:var(--muted);margin:4px 0}.dot{width:7px;height:7px;background:#85c697;border-radius:50%;display:inline-block}
+.side-content{overflow:auto;min-height:0;padding:12px;border-top:1px solid var(--line);display:grid;align-content:start;gap:12px}.section-title,.stage-name h2{font-size:16px}.check-views,.requests,.card-list{display:grid;gap:7px;margin:0;padding:0;list-style:none}.check-view,.request-status,.card-list li,.requests li,.scene,.target-row{display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap}.requests li,.card-list li,.scene,.context-note,.note-body{border-radius:6px;background:var(--well);padding:10px;border:1px solid var(--line);overflow-wrap:anywhere}.requests strong,.requests small,.card-list small,.label{display:block}.requests strong,.card-list,.check-view{font-size:13px}.queue-status{flex-wrap:wrap}.side-content button,.flat{font-size:12px}.request-status{align-items:flex-start}.side-content .label{color:var(--muted);margin:4px 0}.dot{width:7px;height:7px;background:#85c697;border-radius:50%;display:inline-block}
 .stage{position:relative;display:grid;background:var(--bg)}
 .sidebar-divider{position:absolute;z-index:2;left:-5px;inset-block:0;width:10px;cursor:col-resize;touch-action:none}
 .sidebar-divider::after{content:"";position:absolute;inset-block:0;left:4px;width:2px}
@@ -75,7 +75,7 @@ const escape = value => String(value).replace(/[&<>"']/g, char => ({
 })[char]);
 const modeNames = {general:'全般', object:'Object選択', range:'範囲指定'};
 const orientations = {portrait:'縦画面', landscape:'横画面'};
-const statusNames = {checking:'受付確認中', waiting:'順番待ち', running:'作業中', stopped:'停止中', ready:'検証版あり'};
+const statusNames = {checking:'未着手', waiting:'未着手', running:'改修中', stopped:'改修中', ready:'実装済み'};
 const targets = {
   menu:{name:'メニュー',portrait:[3.8,1.7,11.8,5.6],landscape:[1.8,3.8,5.8,13.0]},
   resources:{name:'資源表示',portrait:[15,1.7,74,5.7],landscape:[7.6,3.8,38,13.0]},
@@ -94,12 +94,11 @@ const setInitialDraft = () => ({...fresh(),body:'資源の内訳で、所持数�
 const state = {
   tab:'compose', orientation:'portrait', development:false, scene:'町の俯瞰', form:fresh(),
   feedback:'', drafts:[{id:1,form:setInitialDraft()}], nextDraft:2, nextReceipt:2,
-  paused:false, loaded:1, served:2, nextVersion:3, parents:new Map([[2,1]]),
+  paused:false, loaded:2, served:2, nextVersion:3, parents:new Map([[2,1]]),
   receipts:[{id:1,title:'資源内訳を読みやすくする',state:'ready',form:{...fresh(),body:'資源の内訳で、現在の所持数を上部にそろえる。'},scene:'資源内訳',orientation:'portrait',version:2,updates:[]}],
   checkKind:'function', checks:new Set()
 };
 let finishTimer = null;
-let finishId = null;
 let drag = null;
 let fileRead = 0;
 
@@ -226,12 +225,8 @@ function renderChecks() {
 }
 
 function renderQueue() {
-  const different=state.loaded!==state.served;
-  const cardTitle=different?(state.loaded>state.served?'切戻し先を読み込める':'検証版を読み込める'):'配信版を読み込み済み';
-  $('#side-content').innerHTML='<div class="request-status">'+heading('受付状況')+button(state.paused?'新規着手を再開':'新規着手を停止','pause')+'</div>'+
-    '<p class="pill '+(state.paused?'paused':'')+'"><i class="dot"></i>'+(state.paused?'新規着手を停止中':'自動着手 有効')+'</p>'+
-    '<div class="release-card"><strong>'+cardTitle+'</strong><p>配信版 '+version(state.served)+' · 読込版 '+version(state.loaded)+'</p><div class="release-actions">'+
-    (different?button('試遊画面を再読込','reload','primary'):'')+button('版の詳細・切戻し','release-info')+'</div></div>'+
+  $('#side-content').innerHTML='<div class="request-status">'+heading('受付状況')+button(state.paused?'Codex改修再開':'Codex改修停止','pause')+'</div>'+
+    '<p class="pill '+(state.paused?'paused':'')+'"><i class="dot"></i>Codex自動改修 '+(state.paused?'OFF':'ON')+'</p>'+
     '<div><span class="label">最近の依頼</span><ul class="requests">'+state.receipts.map(row=>'<li><div><strong>'+escape(row.title)+'</strong><small>'+receiptLabel(row.id)+' · '+escape(row.scene)+' · '+orientations[row.orientation]+'</small></div><div class="queue-status"><span class="badge '+row.state+'">'+statusNames[row.state]+'</span>'+button('詳細','receipt-'+row.id,'more-btn')+'</div></li>').join('')+'</ul></div>';
 }
 
@@ -314,12 +309,13 @@ async function attach(files) {
   fileRead++;
   updateSend();
   try{
-    form.files.push(...await Promise.all(allowed.map(imageFile)));
+    form.files.push(...await Promise.all(allowed.map(storeImage)));
     if(form===state.form)renderCompose();
     say(allowed.length<files.length?'対応する画像だけ追加した':'参考画像を追加した');
   }catch{
     say('参考画像を読み込めなかった');
   }finally{
+    saveProgress();
     fileRead--;
     updateSend();
   }
@@ -341,6 +337,10 @@ function send() {
   state.form=fresh();
   selectTab('queue');
   say(receiptLabel(row.id)+' の本文・添付を受付確認中');
+  confirmReceipt(row);
+}
+
+function confirmReceipt(row) {
   window.setTimeout(()=>{
     row.state='waiting';
     if(state.tab==='queue'){
@@ -348,30 +348,44 @@ function send() {
       say(receiptLabel(row.id)+' の受付を確認した');
     }
     processQueue();
+    saveProgress();
   },750);
 }
 
 function processQueue() {
-  if(state.paused||finishId!==null)return;
-  const row=state.receipts.findLast(item=>item.state==='waiting');
+  if(state.paused||finishTimer!==null)return;
+  const row=state.receipts.find(item=>item.state==='running') || state.receipts.findLast(item=>item.state==='waiting');
   if(!row)return;
   row.state='running';
-  finishId=row.id;
+  row.dueAt=Date.now()+(row.remainingMs??6500);
+  delete row.remainingMs;
+  saveProgress();
   if(state.tab==='queue')renderQueue();
+  if(modal().open&&modal().dataset.receipt===String(row.id))showReceipt(row.id);
   finishTimer=window.setTimeout(()=>{
     row.state='ready';
     row.version=state.nextVersion++;
     state.parents.set(row.version,state.served);
     state.served=row.version;
-    finishId=null;
+    delete row.dueAt;
     finishTimer=null;
     if(state.tab==='queue'){
       renderQueue();
-      say(receiptLabel(row.id)+' の検証版を配信した');
+      say(receiptLabel(row.id)+' を試遊版に実装した。画面の再読み込みで反映される');
     }
     if(modal().open&&modal().dataset.receipt===String(row.id))showReceipt(row.id);
     processQueue();
-  },6500);
+    saveProgress();
+  },Math.max(0,row.dueAt-Date.now()));
+}
+
+function pauseRunning() {
+  const row=state.receipts.find(item=>item.state==='running');
+  if(!row || finishTimer===null)return;
+  clearTimeout(finishTimer);
+  finishTimer=null;
+  row.remainingMs=Math.max(0,row.dueAt-Date.now());
+  delete row.dueAt;
 }
 
 function showDialog(title,body,actions=[]) {
@@ -411,17 +425,16 @@ function showReceipt(id) {
   if(!row)return;
   modal().dataset.receipt=String(id);
   const links=row.form.files.map(file=>'<li><img src="'+file.data+'" alt="'+escape(file.name)+'" style="width:44px;height:36px;object-fit:cover;border-radius:3px"><span>'+escape(file.name)+'</span></li>').join('');
-  const block='<p>'+receiptLabel(id)+' · '+statusNames[row.state]+(row.version?' · '+version(row.version):'')+'</p>'+
+  const block='<p>'+receiptLabel(id)+' · '+statusNames[row.state]+(row.state==='stopped'?'（個別停止中）':'')+(row.version?' · '+version(row.version):'')+'</p>'+
     '<p class="note-body">'+escape(row.form.body||modeNames[row.form.mode])+'</p>'+
     (links?'<ul class="files">'+links+'</ul>':'')+
     (row.updates.length?'<h3 style="margin:0">追加指示</h3>'+row.updates.map(form=>'<p class="note-body">'+escape(form.body)+'</p>'+filesList(form.files,false)).join(''):'');
   const actions=[];
+  if(row.state==='ready')actions.push(['版の詳細・切戻し',releaseInfo]);
   if(row.state==='running'){
     actions.push(['この依頼を停止',()=>{
       if(row.state!=='running')return;
-      clearTimeout(finishTimer);
-      finishId=null;
-      finishTimer=null;
+      pauseRunning();
       row.state='stopped';
       renderQueue();
       showReceipt(id);
@@ -447,10 +460,12 @@ function showReceipt(id) {
 }
 
 function releaseInfo() {
+  delete modal().dataset.receipt;
   const parent=state.parents.get(state.served);
   const info='<p>配信版 '+version(state.served)+' · 読込版 '+version(state.loaded)+'</p><p class="context-note">'+
     (parent?'切戻し先は '+version(parent)+'。配信版を切り替えたあと、試遊画面を再読込すると表示が変わる。':'これより前の配信版はない。')+'</p>';
   showDialog('配信版と切戻し',info,parent?[['配信版を切り戻す',()=>{
+    pauseRunning();
     state.served=parent;
     state.paused=true;
     modal().close();
@@ -505,15 +520,10 @@ function handle(action) {
   }else if(action==='pause'){
     state.paused=!state.paused;
     renderQueue();
-    if(!state.paused)processQueue();
-    say(state.paused?'新規着手を停止した':'新規着手を再開した');
-  }else if(action==='reload'){
-    state.loaded=state.served;
-    renderGame();
-    renderQueue();
-    say(version(state.loaded)+' を読み込んだ');
-  }else if(action==='release-info')releaseInfo();
-  else if(action.startsWith('receipt-'))showReceipt(Number(action.slice(8)));
+    if(state.paused)pauseRunning();
+    else processQueue();
+    say(state.paused?'Codex自動改修を停止した':'Codex自動改修を再開した');
+  }else if(action.startsWith('receipt-'))showReceipt(Number(action.slice(8)));
   else if(action==='unlink'){
     state.form.related=null;
     renderCompose();
@@ -552,6 +562,7 @@ document.addEventListener('click',event=>{
   if(!control||control.disabled)return;
   if(control.dataset.tab)selectTab(state.tab===control.dataset.tab?'compose':control.dataset.tab);
   if(control.dataset.action)handle(control.dataset.action);
+  saveProgress();
 });
 document.addEventListener('input',event=>{
   if(event.target.id==='note'){
@@ -562,6 +573,8 @@ document.addEventListener('input',event=>{
     state.form.fields[event.target.dataset.field]=Number(event.target.value);
   }
 });
+document.addEventListener('change',saveProgress);
+window.addEventListener('pagehide',saveProgress);
 document.addEventListener('paste',event=>{
   if(modal().open||!event.clipboardData?.files.length)return;
   event.preventDefault();
@@ -647,9 +660,74 @@ function installSidebarResize() {
   update();
 }
 
+// Request metadata belongs to the tab. Images stay in IndexedDB so they do not
+// consume the smaller sessionStorage quota or get rewritten on every interaction.
+const progressKey='kamihako-ui-demo.progress-v1';
+let imageDb;
+function readResult(request){
+  return new Promise((resolve,reject)=>{
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error);
+  });
+}
+async function storeImage(file){
+  const image=await imageFile(file);
+  image.id=crypto.randomUUID();
+  const db=await openImageStore();
+  const transaction=db.transaction('images','readwrite');
+  transaction.objectStore('images').put(image.data,image.id);
+  await new Promise((resolve,reject)=>{
+    transaction.oncomplete=resolve;
+    transaction.onabort=()=>reject(transaction.error);
+  });
+  return image;
+}
+function saveProgress(){
+  try{
+    const snapshot={...state,parents:[...state.parents],checks:[...state.checks]};
+    sessionStorage.setItem(progressKey,JSON.stringify(snapshot,(key,value)=>key==='data'?undefined:value));
+  }catch{
+    say('このブラウザでデモの状態を保存できなかった');
+  }
+}
+async function startDemo(){
+  try{
+    const raw=sessionStorage.getItem(progressKey);
+    if(raw){
+      const files=[];
+      const saved=JSON.parse(raw,(key,value)=>{
+        if(key==='files')files.push(...value);
+        return value;
+      });
+      if(files.length){
+        const db=await openImageStore();
+        const store=db.transaction('images').objectStore('images');
+        await Promise.all(files.map(async file=>{file.data=await readResult(store.get(file.id));}));
+      }
+      Object.assign(state,saved,{parents:new Map(saved.parents),checks:new Set(saved.checks),loaded:saved.served});
+      for(const row of state.receipts){
+        if(row.state==='checking')confirmReceipt(row);
+        if(row.state==='running' && row.dueAt!=null)row.remainingMs=Math.max(0,row.dueAt-Date.now());
+      }
+    }
+  }catch{
+    say('このブラウザではデモの状態を復元できなかった');
+  }
+  processQueue();
+  renderPanel();
+}
+function openImageStore(){
+  if(!imageDb){
+    const open=indexedDB.open('kamihako-demo-attachments',1);
+    open.onupgradeneeded=()=>open.result.createObjectStore('images');
+    imageDb=readResult(open);
+  }
+  return imageDb;
+}
+
 installSidebarResize();
 $('#emblem').src=assets.emblem;
-renderPanel();
+startDemo();
 
 </script>
 </body></html>
