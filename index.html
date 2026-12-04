@@ -181,35 +181,48 @@ dialog[open]:has(.group-picker){display:grid;grid-template-rows:auto minmax(0,1f
 .card-select~.queue-status .more-btn{position:relative;z-index:1}
 dialog:has(.sent-instruction) h2{display:none}
 .target-scenes{display:block;margin:6px 10px;max-width:calc(100% - 20px);background:var(--well);color:var(--text)}
-.panel-workspace{display:contents}
-@media(min-width:701px){
-  .layout:has(.game.landscape){
-    grid-template-columns:var(--sidebar-track) minmax(0,1fr);
-    grid-template-rows:min(57dvh,max(0px,calc(100dvh - 210px))) minmax(0,1fr);
-    grid-template-areas:"sidebar game" "sidebar panel";
-  }
-  .layout:has(.game.landscape) .sidebar{grid-area:sidebar}
-  .layout:has(.game.landscape) .stage{grid-area:game}
-  .layout:has(.game.landscape) .sidebar-divider{height:100dvh}
-  .layout:has(.game.landscape) .developer{grid-area:panel}
-}
-@media(max-width:700px){
-  .layout:has(.game.landscape){--game-row:min(46.17vw,42dvh);grid-template-rows:auto var(--game-row) minmax(0,1fr)}
-  .layout:has(.game.landscape) .side-content{max-height:min(calc(36dvh - 22px),calc(var(--game-row) - 4px))}
-}
+.compose-pane{display:contents}
 .layout:has(.game.landscape){
-  .developer{grid-template-rows:auto minmax(0,1fr) auto auto;border-left:0;border-top:1px solid var(--line)}
-  .panel-workspace{
-    display:grid;grid-template-columns:minmax(348px,2fr) minmax(192px,1fr);
-    grid-template-rows:minmax(0,1fr);gap:8px;
-    min-width:0;min-height:0;padding:8px;overflow-x:auto;overscroll-behavior-x:contain;
+  --upper-height:clamp(min(210px,48dvh),calc((100vw - var(--sidebar-track)) * .273),56dvh);
+  grid-template-columns:var(--sidebar-track) minmax(0,1.45fr) minmax(0,1fr);
+  grid-template-rows:var(--upper-height) minmax(0,1fr) auto auto;
+  grid-template-areas:"sidebar game compose" "sidebar details details" "sidebar status status" "sidebar footer footer";
+  .sidebar{grid-area:sidebar}
+  .stage{grid-area:game}
+  .sidebar-divider{height:100dvh}
+  .developer{display:contents}
+  .compose-pane{
+    grid-area:compose;container-type:inline-size;min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);
+    background:var(--panel);border-left:1px solid var(--line)
   }
-  .details-scroll{grid-column:1;padding:0}
-  .selection-panels{grid-template-columns:minmax(196px,1fr) minmax(144px,1fr)}
-  .content{grid-column:2;display:flex;flex-direction:column;gap:6px;padding:0;min-height:0;overflow:auto}
-  .editor{flex:1 0 48px;height:auto}
+  .panel-top{flex-wrap:wrap;gap:4px 8px;padding:8px 12px}
+  .stage-controls{min-width:0;gap:4px}
+  .content{display:flex;flex-direction:column;gap:6px;padding:8px 12px;min-height:0;overflow:auto}
+  .editor{flex:1 0 40px;height:auto}
   .attach{flex-wrap:wrap;gap:4px 8px;padding:5px}
   .content .files{margin:0;overflow:auto;max-height:30%;flex:none}
+  .details-scroll{grid-area:details;background:var(--panel);border-top:1px solid var(--line)}
+  .status-bar{grid-area:status;background:var(--panel)}
+  .panel-footer{grid-area:footer;background:var(--panel)}
+}
+@container (max-width:340px){
+  .layout:has(.game.landscape) .panel-top{
+    display:grid;grid-template-columns:auto auto;align-items:center;justify-content:space-between;gap:4px;padding:5px 7px
+  }
+  .compose-pane .panel-top h1{font-size:15px}
+  .layout:has(.game.landscape) .stage-controls{display:contents}
+  .compose-pane .stage-state{justify-self:end;font-size:10px}
+  .compose-pane .stage-controls button{font-size:11px;padding:3px 4px}
+}
+@media(max-width:700px){
+  .layout:has(.game.landscape){
+    --upper-height:min(40dvh,300px);
+    grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);
+    grid-template-rows:auto var(--upper-height) minmax(0,1fr) auto auto;
+    grid-template-areas:"sidebar sidebar" "game compose" "details details" "status status" "footer footer";
+    .panel-top,.content{padding:5px 7px}
+    .side-content{position:static;grid-column:1/-1;justify-self:end;max-height:22dvh}
+  }
 }
 </style>
 <body>
@@ -224,11 +237,11 @@ dialog:has(.sent-instruction) h2{display:none}
   <div class="game-area"><div class="game portrait" id="game"><div id="game-world"><img id="game-image" alt="ゲーム画面の見本"><div id="scene-window"></div><div id="game-overlay"></div></div></div></div>
  </section>
  <aside class="developer" aria-label="開発パネル">
-  <div class="panel-top"><h1>開発パネル</h1><div class="stage-controls"><span class="stage-state" id="stage-state"><i class="dot"></i><span></span></span><span class="orient" aria-label="画面方向"><button type="button" data-action="portrait">縦画面</button><button type="button" data-action="landscape">横画面</button></span><button type="button" class="game-action" data-action="development"></button></div></div>
-  <div class="panel-workspace">
+  <div class="compose-pane">
+    <div class="panel-top"><h1>開発パネル</h1><div class="stage-controls"><span class="stage-state" id="stage-state"><i class="dot"></i><span></span></span><span class="orient" aria-label="画面方向"><button type="button" data-action="portrait">縦画面</button><button type="button" data-action="landscape">横画面</button></span><button type="button" class="game-action" data-action="development"></button></div></div>
     <div class="content" id="content"></div>
-    <div class="details-scroll" id="details-scroll"></div>
   </div>
+  <div class="details-scroll" id="details-scroll"></div>
   <div class="status-bar" id="feedback" role="status" aria-live="polite"></div>
   <footer class="panel-footer"><div id="actions"></div></footer>
  </aside>
@@ -628,8 +641,6 @@ function renderCompose() {
     (f.rect?'<canvas id="crop-preview" role="img" aria-label="選択した範囲の切り抜き"></canvas>':'')+'</section>';
   const landscape=state.orientation==='landscape';
   const content=$('#content'),details=$('#details-scroll');
-  const first=landscape?details:content;
-  if(first.previousElementSibling)first.parentElement.prepend(first);
   const files=filesList(f.files,true);
   content.innerHTML=(relationship?'<div class="scene"><b>'+receiptLabel(relationship.id)+' への'+(relationship.state==='running'?'追加指示':'再指摘')+'</b>'+button('関連を解除','unlink','flat')+'</div>':'')+
     '<textarea id="note" aria-label="改修内容自由入力" class="editor" maxlength="1000" placeholder="改修内容自由入力">'+escape(f.body)+'</textarea>'+
