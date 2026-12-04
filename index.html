@@ -142,7 +142,8 @@ dialog[open]:has(.group-picker){display:grid;grid-template-rows:auto minmax(0,1f
 .removal-control{display:inline-block;border:1px solid #90859c;border-radius:4px;padding:1px 7px;background:#383440}
 .resource-totals{font-variant-numeric:tabular-nums}
 .group-members p{padding:8px;font-size:13px}
-.selection-tools{display:flex;justify-content:flex-end;gap:6px}
+.selection-tools{display:flex;align-items:center;gap:6px}
+.selection-tools [data-edit-group]{margin-inline-end:auto}
 @media(max-width:540px){
   dialog:has(.group-picker){padding:12px}
   .group-picker{gap:6px;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr)}
@@ -547,11 +548,11 @@ function openGroups(id='*'){
   const groupButtons=[{id:'*',name:'全て'},...state.groups].map(g=>
     '<button type="button" data-group="'+escape(g.id)+'" aria-pressed="'+(g.id===(group?.id||'*'))+'">'+escape(g.name)+'</button>').join('');
   const rows=ids.map(key=>'<label class="object-option"><input type="checkbox" data-object="'+key+'" '+(selected.includes(key)?'checked':'')+'><span>'+escape(targets[key].name)+'</span>'+previewObject(key)+'</label>').join('');
-  const actions=[['グループ編集',()=>editGroups(id)]];
   showDialog('グループ選択','<div class="group-picker"><section><h3>グループ一覧</h3><div class="group-list">'+groupButtons+'</div></section>'+
     '<section><h3>オブジェクト一覧</h3><div class="group-members">'+(rows||'<p>オブジェクトはありません。</p>')+'</div></section></div>'+
-    '<div class="selection-tools"><button type="button" data-select-all>全選択</button><button type="button" data-clear-all>全解除</button></div>'+
-    '<span role="status" data-sync-saving hidden></span><button type="button" data-sync-retry hidden>同期を再試行</button>',actions,{closeLast:true});
+    '<div class="selection-tools"><button type="button" data-edit-group>グループ編集</button><button type="button" data-select-all>全選択</button><button type="button" data-clear-all>全解除</button></div>'+
+    '<span role="status" data-sync-saving hidden></span><button type="button" data-sync-retry hidden>同期を再試行</button>');
+  $('[data-edit-group]').onclick=()=>editGroups(id);
   renderGroupSync();
   $('[data-sync-retry]').onclick=()=>{syncGroups();renderGroupSync();};
   const body=$('#dialog-body');
