@@ -30,8 +30,9 @@ html,body{height:100%;overflow:hidden}
 .developer{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;background:var(--panel);border-left:1px solid var(--line);overflow:hidden}
 .panel-top{padding:14px 20px}.panel-top{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line)}.panel-top h1{font-size:20px;white-space:nowrap}
 .content{padding:14px 20px 0;display:grid;gap:12px;min-width:0}
-.details-scroll{container-type:inline-size;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 20px}
-.selection-panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
+.details-scroll{container-type:inline-size;display:flex;flex-direction:column;min-height:0;overflow:hidden;overscroll-behavior:contain;padding:12px 20px}
+.details-scroll>.files{max-height:30%;overflow:auto;flex:none}
+.selection-panels{flex:1;min-height:0;grid-template-rows:minmax(0,1fr);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
 .selection-panels section{min-width:0}
 .selection-panels h3{font-size:13px}
 .selection-panels .target-row{height:44px;align-items:center;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-block:0}
@@ -39,8 +40,8 @@ html,body{height:100%;overflow:hidden}
 .editor{display:block;width:100%;height:clamp(76px,19dvh,168px);min-height:0;resize:none;padding:12px;color:var(--text);background:var(--well);border:1px solid var(--line);border-radius:7px;outline:none}.editor::placeholder{color:var(--muted)}.editor:focus-visible{border-color:#97959e}.editor:focus:not(:focus-visible){outline:none}
 .attach{display:flex;align-items:center;gap:10px;padding:10px;border:1px dashed #5d5b67;border-radius:7px;color:var(--muted);font-size:12px}.attach.drag-over{background:var(--active)}.files{display:flex;gap:6px;flex-wrap:wrap;list-style:none;margin:6px 0 0;padding:0}.files li{display:flex;align-items:center;gap:5px;padding:3px 7px;background:var(--well);border-radius:5px;font-size:12px}.files span{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.files button,.flat{background:transparent;color:var(--accent);border:0}
 .object-card,.range-preview{border:1px solid var(--line);border-radius:7px;overflow:hidden}.inspector-title,.target-row{padding:9px 12px;background:#292830;font-size:13px}
-.object-card{container-type:inline-size}
-.props{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.object-card{container-type:inline-size;display:flex;flex-direction:column;max-height:100%;min-height:0}.object-card>.target-row,.object-card>.target-scenes{flex:none}
+.props{min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .prop{display:grid;grid-template-columns:6em minmax(0,7em);align-items:center;gap:6px;min-width:0;padding:7px 10px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
 .prop:last-child{grid-column:1/-1;width:50%}
 .number-box{display:grid;grid-template-columns:minmax(0,1fr) 24px;grid-template-rows:repeat(2,1fr);min-height:38px;background:var(--well);border:1px solid var(--line);border-radius:4px}
@@ -49,7 +50,7 @@ html,body{height:100%;overflow:hidden}
 .number-box button{padding:0;border:0;border-left:1px solid var(--line);border-radius:0 3px 0 0;font-size:10px;line-height:1;color:var(--text)}
 .number-box button:last-child{border-top:1px solid var(--line);border-radius:0 0 3px 0}
 @container (max-width:370px){.prop{grid-template-columns:minmax(0,1fr);gap:3px;padding:6px 4px}.prop label{font-size:12px}.number-box{min-height:44px}}
-.range-preview canvas{display:block;max-width:100%;max-height:230px;margin:10px auto;object-fit:contain}.panel-footer{padding:4px 20px;border-top:1px solid var(--line)}.footer-buttons,.dialog-actions{display:flex;justify-content:flex-end;gap:8px}.primary,.primary:hover:enabled{background:#c8adee;color:#211a2b;border-color:#b798df}.status-bar{font-size:11px;overflow-wrap:anywhere;color:var(--accent)}.status-bar:not(:empty){padding:3px 12px}
+.range-preview:has(canvas){align-self:stretch;display:grid;grid-template-rows:auto minmax(0,1fr)}.range-preview canvas{display:block;width:100%;height:100%;min-height:0;padding:6px;object-fit:contain}.panel-footer{padding:4px 20px;border-top:1px solid var(--line)}.footer-buttons,.dialog-actions{display:flex;justify-content:flex-end;gap:8px}.primary,.primary:hover:enabled{background:#c8adee;color:#211a2b;border-color:#b798df}.status-bar{font-size:11px;overflow-wrap:anywhere;color:var(--accent)}.status-bar:not(:empty){padding:3px 12px}
 dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:18px;width:min(500px,92vw)}dialog::backdrop{background:#08080bb5}dialog h2{font-size:18px;margin-bottom:12px}.dialog-body{display:grid;gap:10px;max-height:55vh;overflow:auto}.dialog-actions{flex-wrap:wrap;margin-top:14px}.note-body{white-space:pre-wrap}
 @media(max-width:1050px){.layout,.layout:has(.game.landscape){grid-template-columns:max(var(--sidebar-min,0px),var(--sidebar-width,clamp(130px,16vw,165px))) min(46.04dvh,34vw) minmax(0,1fr)}.panel-top,.panel-footer,.content,.details-scroll{padding-left:12px;padding-right:12px}.stage-controls{gap:4px}.stage-controls button{font-size:12px;padding:4px}.panel-top h1{font-size:17px}.site,.side-content{padding:10px}.brand{flex-wrap:wrap}}
 @media(max-width:700px){
@@ -59,7 +60,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
  .site{padding:5px 8px;border:0}.brand{gap:5px}.brand strong{font-size:16px}.brand img{width:25px;height:25px}.brand span{font-size:10px}
  .tabs{display:flex;justify-content:flex-end;padding:4px;gap:2px}.tab{padding:6px;font-size:13px;gap:4px}.side-content{position:absolute;inset:100% 0 auto auto;width:min(340px,100vw);max-height:55dvh;background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 20px #0008}
  .developer{border:0;border-top:1px solid var(--line)}.panel-top{padding:7px 9px}.panel-footer{padding-inline:9px}.content{padding:7px 9px 0;gap:5px}.details-scroll{padding:5px 9px}.panel-top h1{font-size:15px}
- .stage-state,.stage-controls button{font-size:10px}.stage-controls{gap:3px}.editor{height:clamp(42px,8dvh,88px);padding:6px;font-size:16px}.attach,.target-row{padding:4px 7px}.attach button,.footer-buttons button{font-size:12px;padding:4px 7px}.range-preview canvas{max-height:160px}
+ .stage-state,.stage-controls button{font-size:10px}.stage-controls{gap:3px}.editor{height:clamp(42px,8dvh,88px);padding:6px;font-size:16px}.attach,.target-row{padding:4px 7px}.attach button,.footer-buttons button{font-size:12px;padding:4px 7px}
 }
 @media(max-height:560px) and (min-width:701px){.editor{height:50px}.content{gap:6px}.panel-top,.details-scroll{padding-top:5px;padding-bottom:5px}.attach{padding-top:4px;padding-bottom:4px}}
 .tabs{border-bottom:4px double #64616e}
@@ -145,6 +146,24 @@ dialog:has(.group-picker){width:min(700px,96vw)}
   .group-picker{gap:6px;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr)}
   .object-option{grid-template-columns:auto minmax(0,1fr);gap:3px 6px}
   .object-preview{grid-column:2}
+}
+.group-fields,.group-picker.transfer{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:6px}
+.group-fields>div{display:flex;gap:4px;min-width:0}
+.group-fields select{flex:1;min-width:0}
+.group-fields input{grid-column:3;width:100%;min-width:0}
+#remove-group{font-size:11px;padding:2px 4px}
+.transfer-arrows{align-self:center;display:grid;gap:8px}
+.transfer-arrows button{padding:6px 0}
+.transfer-list{flex:1;min-height:0;overflow:auto}
+.transfer-object{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4px;width:100%;min-height:44px;padding:4px 6px;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;font-size:13px;background:transparent;cursor:grab;user-select:none}
+.transfer-object[aria-pressed=true]{background:var(--active);box-shadow:inset 3px 0 var(--accent);color:var(--accent)}
+.transfer-object:focus-visible{outline-offset:-2px}
+@media(max-width:540px){
+  .transfer-object{grid-template-columns:1fr}
+  .transfer-object .object-preview{grid-column:1}
+  .group-fields>div{flex-wrap:wrap}
+  .group-fields select{flex-basis:100%}
+  .group-fields input{align-self:start}
 }
 #game-world{position:absolute;inset:0;transform-origin:top left}
 .check-view{display:grid;grid-template-columns:minmax(0,1fr) max-content;text-align:left;gap:4px;padding-inline:6px}
@@ -418,14 +437,11 @@ function objectInspector(ready){
   const keys=Object.keys(fieldLabels).filter(key=>!['font','color'].includes(key)||ids.some(id=>textObjects.includes(id)));
   const scenes=selectionScenes(state.form);
   const sceneSwitch=scenes.length>1?'<select class="target-scenes" aria-label="選択対象の画面">'+scenes.map(s=>'<option '+(s===state.scene?'selected':'')+'>'+escape(s)+'</option>').join('')+'</select>':'';
-  const title=ids.length===1?targets[ids[0]].name+'：設定値':ids.length?ids.length+'件の共通設定':'Object選択';
+  const title=ids.length===1?'設定値：'+targets[ids[0]].name:ids.length?ids.length+'件の共通設定':'Object選択';
   return '<section class="object-card" aria-label="Object選択"><div class="target-row object-header"><h3 title="'+escape(title)+'">'+title+'</h3>'+
     (ready?button('グループ選択','group-manager'):'')+
     (ids.length?button('選択を解除','clear-target','flat'):'')+'</div>'+sceneSwitch+
     (ids.length?'<div class="props">'+keys.map(k=>propertyControl(k,ids)).join('')+'</div>':'')+'</section>';
-}
-function objectChecks(ids,checked){
-  return '<div class="object-list">'+ids.map(id=>'<label><input type="checkbox" data-object="'+id+'" '+(checked.includes(id)?'checked':'')+'><span>'+targets[id].name+'<small>'+ (targets[id].scene||'町の俯瞰')+'</small></span></label>').join('')+'</div>';
 }
 let syncTimer;
 function syncGroups(){
@@ -455,7 +471,7 @@ function openGroups(id='*'){
   const groupButtons=[{id:'*',name:'全て'},...state.groups].map(g=>
     '<button type="button" data-group="'+escape(g.id)+'" aria-pressed="'+(g.id===(group?.id||'*'))+'">'+escape(g.name)+'</button>').join('');
   const rows=ids.map(key=>'<label class="object-option"><input type="checkbox" data-object="'+key+'" '+(selected.includes(key)?'checked':'')+'><span>'+escape(targets[key].name)+'</span>'+previewObject(key)+'</label>').join('');
-  const actions=[['新規グループ',()=>editGroup()],['グループ編集',group&&(()=>editGroup(group))]];
+  const actions=[['グループ編集',()=>editGroups(id)]];
   showDialog('グループ選択','<div class="group-picker"><section><h3>グループ一覧</h3><div class="group-list">'+groupButtons+'</div></section>'+
     '<section><h3>オブジェクト一覧</h3><div class="group-members">'+(rows||'<p>オブジェクトはありません。</p>')+'</div></section></div>'+
     '<div class="selection-tools"><button type="button" data-select-all>全選択</button><button type="button" data-clear-all>全解除</button></div>'+
@@ -477,23 +493,95 @@ function openGroups(id='*'){
   }
   $('[data-select-all]').onclick=()=>selectMany([...selectedIds(),...ids]);
   $('[data-clear-all]').onclick=()=>selectMany([]);
-  for(const canvas of body.querySelectorAll('canvas[data-preview]')){
+  drawObjectPreviews(body);
+}
+function drawObjectPreviews(container){
+  for(const canvas of container.querySelectorAll('canvas[data-preview]')){
     drawCrop(canvas,targets[canvas.dataset.preview][state.orientation],state.orientation);
   }
 }
-function editGroup(g){
-  const actions=[];
-  if(g)actions.push(['グループ解除',()=>showDialog('グループを解除','<p>'+escape(g.name)+' の所属を解除します。</p>',[['解除する',()=>{
-    state.groups=state.groups.filter(item=>item.id!==g.id);syncGroups();openGroups();
-  }]])]);
-  actions.push(['保存',()=>{
-    const name=$('#group-name').value.trim();if(!name){$('#group-name').focus();return;}
-    const members=[...$('#dialog-body').querySelectorAll('input[data-object]:checked')].map(el=>el.dataset.object);
-    const item={id:g?.id||crypto.randomUUID(),name,members};
-    if(g)state.groups[state.groups.indexOf(g)]=item;else state.groups.push(item);
-    syncGroups();openGroups(item.id);
-  },'primary']);
-  showDialog(g?'グループ編集':'新規グループ','<label>グループ名 <input type="text" maxlength="50" id="group-name" value="'+escape(g?.name||'')+'"></label>'+objectChecks(Object.keys(targets),g?.members||selectedIds()),actions);
+function editGroups(origin='*'){
+  const groups=clone(state.groups);
+  const freshGroup={id:'',name:'',members:[]};
+  let active=groups.find(g=>g.id===origin)||freshGroup;
+  let dragged=null;
+  const selected=new Set();
+  const objects=Object.keys(targets);
+  function save(){
+    const creating=freshGroup.name.trim()||freshGroup.members.length;
+    if(!freshGroup.name.trim()&&(creating||(active===freshGroup&&groups.length===state.groups.length))){
+      active=freshGroup;refresh();nameField.setCustomValidity('新規グループ名を入力してください');nameField.focus();nameField.reportValidity();return;
+    }
+    if(creating)groups.push({...freshGroup,id:crypto.randomUUID(),name:freshGroup.name.trim()});
+    state.groups=groups;
+    syncGroups();saveProgress();
+    openGroups(active===freshGroup?(creating?groups.at(-1).id:'*'):active.id);
+  }
+  const pane=(side,label)=>'<section data-side="'+side+'"><h3>'+label+'</h3><div class="transfer-list" role="group" aria-label="'+label+'"></div></section>';
+  showDialog('グループ編集','<div class="group-fields"><div><select id="edit-group" aria-label="編集するグループ"></select><button type="button" id="remove-group">グループ解除</button></div>'+
+    '<input id="group-name" type="text" aria-label="グループ名" placeholder="新規グループ名" maxlength="50" required></div>'+
+    '<div class="group-picker transfer">'+pane('in','所属オブジェクト')+
+    '<div class="transfer-arrows"><button type="button" data-dest="in" aria-label="所属に移動">＜</button><button type="button" data-dest="out" aria-label="未所属に移動">＞</button></div>'+
+    pane('out','未所属オブジェクト')+'</div>',[['保存',save,'primary']],{closeLast:true,onClose:()=>openGroups(origin)});
+  const picker=$('#edit-group'),nameField=$('#group-name'),remove=$('#remove-group'),panes=$('.transfer');
+  const isMember=id=>active.members.includes(id);
+  function paintSelection(){
+    for(const row of panes.querySelectorAll('[data-key]'))row.setAttribute('aria-pressed',String(selected.has(row.dataset.key)));
+    for(const arrow of panes.querySelectorAll('[data-dest]'))arrow.disabled=![...selected].some(id=>isMember(id)!==(arrow.dataset.dest==='in'));
+  }
+  function paintLists(){
+    for(const list of panes.querySelectorAll('.transfer-list')){
+      const inside=list.parentElement.dataset.side==='in';
+      list.innerHTML=objects.filter(id=>isMember(id)===inside).map(id=>'<button type="button" class="transfer-object" data-key="'+id+'" draggable="true"><span>'+escape(targets[id].name)+'</span>'+previewObject(id)+'</button>').join('');
+    }
+    drawObjectPreviews(panes);
+    paintSelection();
+  }
+  function refresh(){
+    picker.innerHTML='<option value="">新規作成</option>'+groups.map(g=>'<option value="'+escape(g.id)+'">'+escape(g.name)+'</option>').join('');
+    picker.value=active.id;
+    nameField.value=active.name;nameField.disabled=active!==freshGroup;remove.hidden=active===freshGroup;
+    selected.clear();paintLists();
+  }
+  function move(dest){
+    const inside=dest==='in';
+    const moving=[...selected].filter(id=>isMember(id)!==inside);
+    if(!moving.length)return;
+    active.members=inside?[...active.members,...moving]:active.members.filter(id=>!selected.has(id));
+    paintLists();
+  }
+  nameField.oninput=()=>{freshGroup.name=nameField.value;nameField.setCustomValidity('');};
+  picker.onchange=()=>{active=groups.find(g=>g.id===picker.value)||freshGroup;refresh();};
+  remove.onclick=()=>{
+    if(!window.confirm('「'+active.name+'」を解除しますか？'))return;
+    groups.splice(groups.indexOf(active),1);active=freshGroup;refresh();
+  };
+  panes.onclick=e=>{
+    const arrow=e.target.closest('[data-dest]');
+    if(arrow){move(arrow.dataset.dest);return;}
+    const row=e.target.closest('[data-key]');if(!row)return;
+    const id=row.dataset.key;
+    if(selected.has(id))selected.delete(id);else selected.add(id);
+    paintSelection();
+  };
+  panes.ondragstart=e=>{
+    const row=e.target.closest('[data-key]');if(!row)return;
+    dragged=row.closest('section').dataset.side;
+    if(!selected.has(row.dataset.key)){selected.clear();selected.add(row.dataset.key);paintSelection();}
+    e.dataTransfer.effectAllowed='move';
+    e.dataTransfer.setData('text/plain',row.dataset.key);
+  };
+  panes.ondragover=e=>{
+    const side=e.target.closest('[data-side]')?.dataset.side;
+    if(dragged&&side&&side!==dragged){e.preventDefault();e.dataTransfer.dropEffect='move';}
+  };
+  panes.ondrop=e=>{
+    const side=e.target.closest('[data-side]')?.dataset.side;
+    if(dragged&&side&&side!==dragged){e.preventDefault();move(side);}
+    dragged=null;
+  };
+  panes.ondragend=()=>{dragged=null;};
+  refresh();
 }
 
 function renderCompose() {
@@ -799,12 +887,13 @@ function pauseRunning() {
   delete row.dueAt;
 }
 
-function showDialog(title,body,actions=[],{closeLast=false}={}) {
+function showDialog(title,body,actions=[],{closeLast=false,onClose=null}={}) {
   $('#dialog-title').textContent=title;
   $('#dialog-body').innerHTML=body;
   const area=$('#dialog-buttons');
   area.replaceChildren();
-  const close=['閉じる',()=>modal().close()];
+  modal().oncancel=onClose?e=>{e.preventDefault();onClose();}:null;
+  const close=['閉じる',onClose||(()=>modal().close())];
   for(const [name,action,kind=''] of (closeLast?[...actions,close]:[close,...actions])){
     const control=document.createElement('button');
     control.type='button';
