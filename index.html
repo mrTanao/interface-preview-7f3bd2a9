@@ -6,146 +6,30 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>神箱 Web試遊版｜開発UIデモ</title>
 <style>
-
-:root{color-scheme:light;--ink:#211c2b;--body:#4c4659;--muted:#686175;--line:#e8e3ed;--purple:#593d85;--dark-purple:#4a3173;--green:#246449;--green-wash:#e8f5ed}
-*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden}
-body{font:15px/1.55 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;color:var(--ink);background:#f5f3f8;-webkit-font-smoothing:antialiased}
-button{font:inherit;color:inherit;white-space:nowrap;border:1px solid #ded8e5;background:#fff;border-radius:8px;padding:8px 13px;font-weight:650}
-h1,h2,p{margin:0}
-.site{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 27px;background:#fff;border-bottom:1px solid #e5e0eb}
-.brand,.header-info,.stage-name,.stage-controls,.footer-buttons,.target-row,.release-actions,.queue-status{display:flex;align-items:center;gap:10px}
-.brand img{width:46px;height:46px;margin-left:-4px}
-.brand strong{font-size:22px;letter-spacing:.045em}
-.brand span{color:var(--muted);border-left:1px solid #ddd4e6;padding-left:12px;font-size:13px;font-weight:650}
-.header-info{gap:18px}
-.build{font-size:12px;color:var(--muted);white-space:nowrap}
-.build code{margin-left:7px;color:var(--body);font:600 12px ui-monospace,Menlo,monospace}
-.pill{display:inline-flex;align-items:center;gap:7px;border-radius:6px;padding:4px 9px;color:var(--green);background:var(--green-wash);font-size:12px;font-weight:700;white-space:nowrap}
-.dot{width:7px;height:7px;border-radius:50%;display:inline-block;background:#34855d;flex:none}
-.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(540px,1fr);gap:18px;padding:18px 22px 21px;height:calc(100vh - 68px)}
-.stage,.developer{border-radius:13px;overflow:hidden;min-width:0;min-height:0}
-.stage{display:grid;grid-template-rows:59px minmax(0,1fr) 33px;border:1px solid #313041;background:#1a1926;color:#f3f0f9}
-.stage-bar{padding:0 17px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #3a374a;background:#262435}
-.stage-name h2{font-size:17px;font-weight:700}
-.stage-state{display:flex;align-items:center;gap:6px;color:#bfdcca;font-size:12px;white-space:nowrap;font-weight:650}
-.stage-state .dot{background:#82c298}
-.stage-state.paused{color:#eed7a1}.stage-state.paused .dot{background:#e1b56e}
-.orient{display:flex;gap:2px;border-radius:7px;padding:3px;background:#191926}
-.orient button{border:0;border-radius:5px;background:transparent;color:#c7c3d4;padding:4px 10px;font-size:12px}
-.orient .on{background:#494360;color:#fff}
-.game-action{background:#333043;border:1px solid #545069;color:#eeeaf8;font-size:12px;padding:6px 10px}
-.game-area{min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:13px 23px;background:radial-gradient(ellipse at 46% 42%,#352e45 0%,#262234 57%,#1d1b29 92%)}
-.game{position:relative;height:min(100%,696px);aspect-ratio:372 / 808;overflow:hidden;flex:none;border-radius:6px;background:#8bae6d;box-shadow:0 0 0 1px #555066,0 11px 35px #0908129c}
-.game img{display:block;width:100%;height:100%}
-.selection{position:absolute;left:3.7%;top:1.7%;width:11.25%;height:5.5%;border:2px solid #ffd477;border-radius:4px;box-shadow:0 0 0 1px #4e346f;display:none}
-body[data-variant=edit] .selection{display:block}
-.stage-footer{padding:0 16px;display:flex;align-items:center;justify-content:space-between;background:#262435;border-top:1px solid #3a374a;font-size:12px;color:#c0bacf}
-.stage-footer strong{color:#e2ddec;font-weight:650}
-.developer{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;background:#fff;border:1px solid #e3dce9;box-shadow:0 3px 14px #2c164508}
-.panel-top{padding:16px 20px 10px}.panel-top h1{font-size:22px;letter-spacing:.015em}
-.tabs{display:flex;gap:24px;padding:0 20px;border-bottom:1px solid var(--line)}
-.tab{font-size:14px;border-bottom:3px solid transparent;padding:8px 1px 10px;color:var(--muted);font-weight:650;display:flex;gap:7px;align-items:center;white-space:nowrap}
-.tab.active{color:var(--dark-purple);border-color:#7758a5}
-.count{padding:0 6px;line-height:18px;border-radius:5px;background:#f2edf8;color:#66567a;font-size:11px;font-weight:700}
-.content{padding:17px 20px 14px;display:flex;min-height:0;overflow:auto;flex-direction:column;gap:14px}
-.content>*{flex-shrink:0}
-.section-title{font-size:18px;line-height:1.4;letter-spacing:.015em}
-.field-title,.label{display:block;font-size:13px;color:var(--body);font-weight:700;margin-bottom:6px}
-.label{font-size:14px;color:var(--ink)}
-.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:4px;border-radius:9px;background:#f2eef6}
-.mode{font-size:13px;font-weight:650;color:#5e556d;text-align:center;padding:7px;border:1px solid transparent;border-radius:6px}
-.mode.on{color:var(--dark-purple);border-color:#e3dbea;background:#fff;box-shadow:0 1px 2px #29174212}
-.scene{border:1px solid #e6e0eb;border-radius:9px;padding:9px 11px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#faf8fc;font-size:13px}
-.scene b{font-weight:700}.scene span{color:var(--muted)}
-.editor{min-height:114px;border:1px solid #dcd3e6;border-radius:8px;padding:12px 13px;background:#fff;font-size:15px;color:var(--ink);line-height:1.65}
-.editor.compact{min-height:67px}
-.attach{border:1px dashed #d2c4e0;background:#faf8fc;border-radius:9px;padding:10px 12px;display:flex;align-items:center;gap:11px}
-.attach button{padding:6px 9px;font-size:12px;color:var(--dark-purple);border-color:#ddcfe9}
-.attach span{color:var(--muted);font-size:12px}
-.panel-footer{border-top:1px solid var(--line);background:#fff;padding:13px 20px 14px}
-.footer-buttons{justify-content:flex-end;gap:8px}
-.footer-buttons button{padding:8px 14px;font-size:14px}
-.primary{color:#fff;background:var(--purple);border-color:var(--purple)}
-.helper{font-size:12px;color:var(--muted);margin-top:6px;text-align:right}
-.object-card{border:1px solid #e5ddeb;border-radius:9px;background:#faf8fc;padding:10px 11px}
-.target-row{justify-content:space-between}
-.target-head{font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px}
-.target{background:#eee7f7;color:var(--dark-purple);border-radius:5px;padding:2px 8px;font-size:12px}
-.flat{background:none;border:none;color:var(--dark-purple);padding:4px;font-size:12px}
-.props{display:grid;grid-template-columns:repeat(4,1fr) 1.4fr;gap:6px;margin-top:8px}
-.prop{background:#fff;border:1px solid #e4dbe9;border-radius:5px;padding:5px 6px;display:flex;justify-content:space-between;gap:4px;font-size:11px;font-weight:650}
-.prop span{color:var(--muted);white-space:nowrap}
-.context-link{font-size:12px;color:var(--dark-purple);font-weight:650;margin-top:7px}
-.switch-row{display:flex;justify-content:space-between;align-items:center;font-size:13px}.switch-row button{font-size:12px}
-.release-card{padding:13px 13px 12px;background:#f5effb;border:1px solid #e8daf3;border-radius:9px}
-.release-card strong{display:block;font-size:14px}.release-card p{margin-top:4px;color:var(--body);font-size:13px}
-.release-actions{gap:8px;margin-top:10px}.release-actions button{font-size:12px;padding:6px 10px}
-.requests{list-style:none;margin:0;padding:0;border:1px solid #e7e0ec;border-radius:9px;overflow:hidden}
-.requests li{padding:11px 12px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px;border-bottom:1px solid #eae4ee}.requests li:last-child{border-bottom:0}
-.requests strong{display:block;font-size:13px}.requests small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
-.queue-status{gap:7px}
-.badge{color:#315e50;background:#eaf4ef;border-radius:5px;font-size:11px;font-weight:700;padding:3px 6px;white-space:nowrap}
-.badge.running{color:#624881;background:#f2eaf8}.badge.waiting{color:#645a73;background:#f2eff6}
-.more-btn{padding:4px 6px;font-size:11px}
-.check-views{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.check-view{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:9px 10px;border:1px solid #e5ddeb;border-radius:8px;font-size:12px;font-weight:700;color:var(--body)}
-.check-view.on{background:#f5effb;color:var(--dark-purple);border-color:#e1d2ee}
-.check-view span{font-variant-numeric:tabular-nums}
-.checks li{padding:8px 11px}
-
-button{cursor:pointer}
-button:focus-visible,textarea:focus-visible,.game:focus-visible{outline:2px solid #986dd0;outline-offset:2px}
-[hidden]{display:none!important}
-button:disabled{cursor:default;opacity:.54}
-button.tab{background:transparent;border-radius:0;border-top:0;border-left:0;border-right:0}
-button.mode{border-radius:6px;background:transparent;white-space:normal}
-button.mode.on{background:#fff;border:1px solid #e3dbea}
-.editor{width:100%;resize:vertical;font:inherit;display:block}
-.editor.compact{min-height:82px}
-.game.landscape{width:min(100%,756px);height:auto;aspect-ratio:756/349}
-.game-area{container-type:size}
-.game.portrait{height:min(100cqh - 26px,696px)}
-.game.landscape{width:min(100cqw - 46px,756px)}
-.game-target{position:absolute;display:block;min-width:0;min-height:0;padding:0;border:1px dashed #fff9;background:transparent;border-radius:4px;box-shadow:0 0 0 1px #2021327a}
-.game-target:hover,.game-target[aria-pressed=true]{border:2px solid #ffd477;box-shadow:0 0 0 2px #33234a}
-.range-layer{position:absolute;inset:0;cursor:crosshair;touch-action:none}
-.range-box{position:absolute;pointer-events:none;border:2px solid #ffd477;background:#e9bf6229;border-radius:3px}
-.context-note{font-size:13px;color:var(--body);padding:9px 11px;background:#f6f1fa;border:1px solid #e5dbea;border-radius:8px}
-.object-list{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
-.object-list button{padding:4px 8px;border-radius:6px;font-size:12px}
-.object-list button[aria-pressed=true]{background:#ede5f6;border-color:#cfbde3;color:var(--dark-purple)}
-.prop input{font:inherit;width:44px;min-width:0;border:0;padding:0 2px;color:var(--ink);background:transparent}
-.attach{cursor:pointer}
-.attach:focus-within,.attach.drag-over{background:#f2e8fa;border-color:#a688c8}
-.files{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
-.files li{min-width:0;max-width:100%;display:flex;align-items:center;gap:5px;padding:3px 6px;border:1px solid #e5dbea;border-radius:6px;background:#faf7fc;font-size:12px}
-.files li span,.files li a{max-width:230px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.files a{color:var(--dark-purple)}
-.files button{border:0;padding:0 3px;background:transparent;font-size:12px}
-.status-bar{color:var(--dark-purple);font-size:12px;min-height:18px;margin-bottom:6px}
-.panel-footer:has(.status-bar:empty) .status-bar{display:none}
-.request-status{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.card-list{margin:0;padding:0;list-style:none;display:grid;gap:8px}
-.card-list li{border:1px solid #e7e0ec;border-radius:8px;padding:10px 11px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px}
-.card-list li>div:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
-.card-list small{display:block;color:var(--muted);font-size:12px}
-.card-list button{font-size:12px;padding:5px 8px}
-.check-view{background:#fff}
-.check-view[aria-pressed=true]{background:#f5effb;color:var(--dark-purple);border-color:#e1d2ee}
-.check-row{overflow-wrap:anywhere}
-.secondary-footer{color:var(--muted);font-size:12px}
-.note-body{white-space:pre-wrap;overflow-wrap:anywhere;padding:11px;border-radius:7px;background:#f5f1f8}
-dialog{border:1px solid #e4dbea;border-radius:12px;padding:20px;width:min(520px,calc(100% - 32px));color:var(--ink);box-shadow:0 16px 42px #20162f42}
-dialog::backdrop{background:#24192a77}
-dialog h2{font-size:18px;margin-bottom:11px}
-.dialog-body{display:grid;gap:10px;max-height:56vh;overflow:auto}
-.dialog-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:7px;margin-top:14px}
-@media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr) minmax(410px,1fr);gap:10px;padding:11px}.stage-bar{padding:0 9px}.stage-name{gap:6px}.stage-controls{gap:4px}.orient button{padding:4px 5px}.game-action{padding:5px 6px}.stage-name h2{font-size:14px}}
-@media(max-width:760px){html,body{height:auto;overflow:visible}.site{padding:0 11px}.header-info{gap:6px}.build code{margin-left:3px}.brand span{display:none}.layout{height:auto;display:flex;flex-direction:column}.stage{height:min(69vh,540px);min-height:370px}.developer{min-height:610px}.content{overflow:visible}.panel-top,.tabs,.content,.panel-footer{padding-left:14px;padding-right:14px}.tabs{gap:15px}.panel-footer{position:sticky;bottom:0}}
+:root{color-scheme:dark;--bg:#15151a;--panel:#202026;--well:#19191f;--hover:#303039;--line:#3c3b45;--text:#eeedf3;--muted:#b0aeba;--accent:#d2bbfb;--active:#41364f;--green:#ade4c1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Yu Gothic",sans-serif}
+h1,h2,h3,p{margin:0}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;background:#2c2b32;border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-weight:600;line-height:1.45}button:hover:enabled{background:var(--hover);border-color:#72707c}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}[hidden]{display:none!important}
+.layout{height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,2.5fr) minmax(0,5.5fr);gap:10px;padding:10px;max-width:2400px;margin:auto}
+.sidebar,.stage,.developer{min-width:0;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.sidebar{display:flex;flex-direction:column}.site{padding:16px;border-bottom:1px solid var(--line)}.brand,.header-info,.stage-name,.stage-controls,.orient,.footer-buttons,.release-actions,.queue-status,.switch-row{display:flex;gap:8px;align-items:center}.brand img{width:36px;height:36px}.brand strong{font-size:20px;white-space:nowrap}.brand span,.build,.stage-footer,.helper,.context-note,.card-list small,.requests small{color:var(--muted);font-size:12px}.brand span{font-weight:600}.header-info{margin-top:10px;flex-wrap:wrap;justify-content:space-between}.build code{margin-left:6px;color:var(--text)}
+.tabs{display:grid;gap:4px;padding:10px}.tab{display:flex;align-items:center;justify-content:space-between;text-align:left;border-color:transparent;background:transparent;padding:9px 12px}.tab.active,.mode.on,.orient .on,.check-view[aria-pressed=true]{background:var(--active);color:var(--accent);border-color:#736080}.count,.pill,.badge{display:inline-flex;align-items:center;gap:5px;border-radius:5px;padding:2px 7px;background:#35343e;font-size:11px;white-space:nowrap}.count{color:var(--muted)}.pill,.badge.ready{background:#263b32;color:var(--green)}.pill.paused,.badge.stopped{background:#443825;color:#f2d393}.badge.running{background:var(--active);color:var(--accent)}
+.side-content{overflow:auto;min-height:0;padding:12px;border-top:1px solid var(--line);display:grid;align-content:start;gap:12px}.section-title,.stage-name h2{font-size:16px}.check-views,.requests,.card-list{display:grid;gap:7px;margin:0;padding:0;list-style:none}.check-view,.request-status,.card-list li,.requests li,.scene,.target-row{display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap}.requests li,.card-list li,.release-card,.scene,.context-note,.note-body{border-radius:6px;background:var(--well);padding:10px;border:1px solid var(--line);overflow-wrap:anywhere}.requests strong,.requests small,.card-list small,.label{display:block}.requests strong,.card-list,.check-view,.release-card{font-size:13px}.release-actions,.queue-status{flex-wrap:wrap}.release-actions{margin-top:8px}.side-content button,.flat{font-size:12px}.request-status,.release-actions{align-items:flex-start}.release-card p,.side-content .label{color:var(--muted);margin:4px 0}.dot{width:7px;height:7px;background:#85c697;border-radius:50%;display:inline-block}
+.stage{display:grid;grid-template-rows:auto minmax(0,1fr) auto}.stage-bar,.stage-footer{padding:10px;border-bottom:1px solid var(--line)}.stage-bar,.stage-controls{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:7px}.orient{gap:2px}.stage-controls button{font-size:11px;padding:4px 6px}.stage-state{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--green)}.stage-state.paused{color:#f2d393}.stage-state.paused .dot{background:#e1b56e}.game-area{container-type:size;display:grid;place-items:center;min-height:0;background:#141418}.game{position:relative;overflow:hidden;border-radius:4px}.game.portrait{width:min(calc(100cqw - 16px),calc((100cqh - 16px)*372/808),372px);aspect-ratio:372/808}.game.landscape{width:min(calc(100cqw - 16px),calc((100cqh - 16px)*756/349),756px);aspect-ratio:756/349}.game img{width:100%;height:100%;display:block}.stage-footer{display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap;border-bottom:0;border-top:1px solid var(--line)}.game-target{position:absolute;padding:0;background:transparent;border:1px dashed white;border-radius:3px}.game-target:hover:enabled,.game-target[aria-pressed=true]{border:2px solid #ffd477;background:#e9bf6221}.range-layer{position:absolute;inset:0;cursor:crosshair;touch-action:none}.range-box{position:absolute;pointer-events:none;border:2px solid #ffd477;background:#e9bf6229}
+.developer{display:grid;grid-template-rows:auto minmax(0,1fr) auto}.panel-top,.panel-footer{padding:15px 20px}.panel-top{border-bottom:1px solid var(--line)}.panel-top h1{font-size:19px}.content{padding:16px 20px;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:14px}.content>*{flex-shrink:0}.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--well);padding:4px;border-radius:8px}.mode{border-color:transparent;background:transparent}
+.editor{display:block;width:100%;min-height:140px;resize:vertical;padding:12px;color:var(--text);background:var(--well);border:1px solid var(--line);border-radius:7px;outline:none}.editor::placeholder{color:var(--muted)}.editor:focus-visible{border-color:#97959e}.editor:focus:not(:focus-visible){outline:none}
+.attach{display:flex;align-items:center;gap:10px;padding:10px;border:1px dashed #5d5b67;border-radius:7px;color:var(--muted);font-size:12px}.attach.drag-over{background:var(--active)}.files{display:flex;gap:6px;flex-wrap:wrap;list-style:none;margin:6px 0 0;padding:0}.files li{display:flex;align-items:center;gap:5px;padding:3px 7px;background:var(--well);border-radius:5px;font-size:12px}.files span{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.files button,.flat{background:transparent;color:var(--accent);border:0}
+.object-card,.range-preview{border:1px solid var(--line);border-radius:7px;overflow:hidden}.inspector-title,.target-row{padding:9px 12px;background:#292830;font-size:13px}.props{display:grid}.prop{display:grid;grid-template-columns:minmax(75px,35%) minmax(0,1fr);align-items:center;gap:8px;padding:6px 12px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}.prop input{width:100%;padding:3px 7px;border:1px solid var(--line);background:var(--well);border-radius:4px}.range-preview canvas{display:block;max-width:100%;max-height:230px;margin:10px auto;object-fit:contain}.panel-footer{border-top:1px solid var(--line)}.footer-buttons,.dialog-actions{display:flex;justify-content:flex-end;gap:8px}.primary,.primary:hover:enabled{background:#c8adee;color:#211a2b;border-color:#b798df}.recognition,.status-bar{color:var(--muted);font-size:11px;overflow-wrap:anywhere}.recognition{margin-top:8px}.status-bar:not(:empty){margin-bottom:6px;color:var(--accent)}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:18px;width:min(500px,92vw)}dialog::backdrop{background:#08080bb5}dialog h2{font-size:18px;margin-bottom:12px}.dialog-body{display:grid;gap:10px;max-height:55vh;overflow:auto}.dialog-actions{flex-wrap:wrap;margin-top:14px}.note-body{white-space:pre-wrap}
+@media(max-width:1000px){.layout{gap:6px;padding:6px}.site,.side-content{padding:9px}.brand{flex-wrap:wrap;gap:4px}.stage-bar,.stage-controls{justify-content:flex-start}.panel-top,.content,.panel-footer{padding-left:12px;padding-right:12px}}
+@media(max-width:700px){.layout{display:flex;flex-direction:column;height:auto;gap:8px;padding:8px}.site{display:flex;align-items:center;justify-content:space-between;gap:6px}.header-info{margin:0}.tabs{grid-template-columns:repeat(3,1fr);padding:4px}.tab{justify-content:center;gap:6px}.side-content{max-height:40vh}.stage{height:52vh;min-height:270px}.stage-bar{justify-content:space-between}.developer{display:block}.content{overflow:visible}.brand strong{font-size:17px}.brand img{width:28px;height:28px}.panel-footer{padding:10px 12px}}
 </style>
 <body>
-<header class="site"><div class="brand"><img id="emblem" alt=""><strong>神箱</strong><span>Web試遊版</span></div><div class="header-info"><span class="build">読込版<code id="loaded-build"></code></span><span class="pill" style="color:#604584;background:#f1ebf8">UIデモ</span></div></header>
 <main class="layout">
+ <aside class="sidebar" aria-label="試遊管理">
+  <header class="site"><div class="brand"><img id="emblem" alt=""><strong>神箱</strong><span>Web試遊版</span></div><div class="header-info"><span class="build">読込版<code id="loaded-build"></code></span><span class="pill">UIデモ</span></div></header>
+  <nav class="tabs" aria-label="試遊管理"><button type="button" class="tab" data-tab="checks">確認</button><button type="button" class="tab" data-tab="queue">受付</button><button type="button" class="tab" data-tab="drafts">下書き <span class="count" id="draft-count"></span></button></nav>
+  <div class="side-content" id="side-content" hidden></div>
+ </aside>
  <section class="stage" aria-label="試遊画面">
   <div class="stage-bar"><div class="stage-name"><h2>試遊画面</h2><span class="stage-state" id="stage-state"><i class="dot"></i><span></span></span></div><div class="stage-controls"><span class="orient" aria-label="画面方向"><button type="button" data-action="portrait">縦画面</button><button type="button" data-action="landscape">横画面</button></span><button type="button" class="game-action" data-action="development"></button></div></div>
   <div class="game-area"><div class="game portrait" id="game"><img id="game-image" alt="ゲーム画面の見本"><div id="game-overlay"></div></div></div>
@@ -153,9 +37,8 @@ dialog h2{font-size:18px;margin-bottom:11px}
  </section>
  <aside class="developer" aria-label="開発パネル">
   <div class="panel-top"><h1>開発パネル</h1></div>
-  <nav class="tabs" aria-label="開発パネルの切替"><button type="button" class="tab" data-tab="compose">改修依頼</button><button type="button" class="tab" data-tab="checks">確認</button><button type="button" class="tab" data-tab="queue">受付</button><button type="button" class="tab" data-tab="drafts">下書き <span class="count" id="draft-count"></span></button></nav>
   <div class="content" id="content"></div>
-  <footer class="panel-footer"><div class="status-bar" id="feedback" role="status" aria-live="polite"></div><div id="actions"></div></footer>
+  <footer class="panel-footer"><div class="status-bar" id="feedback" role="status" aria-live="polite"></div><div id="actions"></div><p class="recognition" id="recognition"></p></footer>
  </aside>
 </main>
 <dialog id="dialog" aria-labelledby="dialog-title"><h2 id="dialog-title"></h2><div class="dialog-body" id="dialog-body"></div><div class="dialog-actions" id="dialog-buttons"></div></dialog>
@@ -165,7 +48,7 @@ const $ = selector => document.querySelector(selector);
 const escape = value => String(value).replace(/[&<>"']/g, char => ({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
 })[char]);
-const modeNames = {general:'全般', object:'画面の要素', range:'範囲'};
+const modeNames = {general:'全般', object:'Object選択', range:'範囲指定'};
 const orientations = {portrait:'縦画面', landscape:'横画面'};
 const statusNames = {checking:'受付確認中', waiting:'順番待ち', running:'作業中', stopped:'停止中', ready:'検証版あり'};
 const targets = {
@@ -236,7 +119,7 @@ function renderGame() {
     control.setAttribute('aria-pressed',String(state.orientation===key));
   }
   const overlay=$('#game-overlay');
-  if(!state.development||state.tab!=='compose') {overlay.replaceChildren();return;}
+  if(!state.development) {overlay.replaceChildren();return;}
   if(state.form.mode==='object'){
     overlay.innerHTML=Object.entries(targets).map(([id,target])=>'<button type="button" class="game-target" aria-label="'+target.name+'" title="'+target.name+'" data-action="target-'+id+'" aria-pressed="'+(state.form.target===id)+'" style="'+rectStyle(target[state.orientation])+'"></button>').join('');
   }else if(state.form.mode==='range'){
@@ -250,7 +133,8 @@ function renderTabs() {
   for(const tab of document.querySelectorAll('[data-tab]')){
     const active=tab.dataset.tab===state.tab;
     tab.classList.toggle('active',active);
-    tab.setAttribute('aria-pressed',String(active));
+    tab.setAttribute('aria-expanded',String(active));
+    tab.setAttribute('aria-controls','side-content');
   }
   $('#draft-count').textContent=state.drafts.length;
 }
@@ -262,39 +146,53 @@ function filesList(files,editable) {
   )+'</li>').join('')+'</ul>';
 }
 
+async function drawCrop(canvas,rect,orientation) {
+  const image=new Image();
+  image.src=assets[orientation];
+  try{
+    await image.decode();
+    if(!canvas.isConnected)return;
+    const [left,top,width,height]=rect;
+    const x=Math.floor(left*image.naturalWidth/100),y=Math.floor(top*image.naturalHeight/100);
+    canvas.width=Math.max(1,Math.min(image.naturalWidth-x,Math.ceil((left+width)*image.naturalWidth/100)-x));
+    canvas.height=Math.max(1,Math.min(image.naturalHeight-y,Math.ceil((top+height)*image.naturalHeight/100)-y));
+    canvas.getContext('2d').drawImage(image,x,y,canvas.width,canvas.height,0,0,canvas.width,canvas.height);
+  }catch{
+    if(canvas.isConnected)canvas.replaceWith('切り抜きを表示できませんでした');
+  }
+}
+
 function renderCompose() {
   const f=state.form;
   const relationship=state.receipts.find(row=>row.id===f.related);
   const ready=state.development;
   const target=f.target&&targets[f.target];
   const fields={x:'X',y:'Y',width:'幅',height:'高さ',opacity:'不透明度'};
-  const pickButtons=Object.entries(targets).map(([id,item])=>'<button type="button" data-action="target-'+id+'" aria-pressed="'+(id===f.target)+'">'+item.name+'</button>').join('');
   let picker='';
-  if(f.mode!=='general'&&!ready){
-    picker='<div class="context-note">「開発モードへ」を押すと、試遊画面から'+(f.mode==='range'?'範囲':'要素')+'を選べる。</div>';
-  }else if(f.mode==='object'){
-    picker='<section class="object-card"><div class="target-row"><div class="target-head">選択した要素 <span class="target">'+(target?target.name:'未選択')+'</span></div></div><div class="object-list">'+pickButtons+'</div>'+
-    (target?'<div class="props">'+Object.entries(fields).map(([key,name])=>'<label class="prop"><span>'+name+'</span><input type="number" aria-label="'+name+'" data-field="'+key+'" value="'+Number(f.fields[key])+'" step="'+(key==='opacity'?'0.1':'1')+'"></label>').join('')+'</div>':'')+'</section>';
-  }else if(f.mode==='range'){
-    picker='<section class="object-card"><div class="target-row"><div class="target-head">'+(f.rect?'画面の範囲を選択済み':'試遊画面をドラッグして範囲を選ぶ')+'</div>'+button(f.rect?'範囲を解除':'中央を選ぶ',f.rect?'clear-range':'sample-range','flat')+'</div></section>';
+  if(f.mode==='object'&&target){
+    picker='<section class="object-card"><h3 class="inspector-title">'+escape(target.name)+'：設定値</h3><div class="props">'+
+      Object.entries(fields).map(([key,label])=>'<label class="prop"><span>'+label+'</span><input type="number" data-field="'+key+'" value="'+Number(f.fields[key])+'" step="'+(key==='opacity'?'0.1':'1')+'"'+(key==='opacity'?' min="0" max="1"':'')+'></label>').join('')+'</div></section>';
+  }else if(f.mode==='range'&&f.rect){
+    picker='<div class="range-preview"><div class="target-row"><span>選択範囲</span>'+button('範囲を解除','clear-range','flat')+'</div><canvas id="crop-preview" role="img" aria-label="選択した範囲の切り抜き"></canvas></div>';
+  }else if(f.mode!=='general'){
+    const hint=ready?(f.mode==='object'?'試遊画面でオブジェクトを選択':'試遊画面をドラッグして範囲を指定'):'「開発モードへ」で試遊画面から選択できます';
+    picker='<div class="target-row">'+hint+(ready&&f.mode==='range'?button('中央を選ぶ','sample-range','flat'):'')+'</div>';
   }
-
-  $('#content').innerHTML=heading('新しい改修依頼')+
-    (relationship?'<div class="scene"><b>'+receiptLabel(relationship.id)+' への'+(relationship.state==='running'?'追加指示':'再指摘')+'</b>'+button('関連を解除','unlink','flat')+'</div>':'')+
-    '<div><div class="field-title">指摘の対象</div><div class="modes">'+Object.entries(modeNames).map(([key,label])=>'<button type="button" class="mode '+(f.mode===key?'on':'')+'" data-action="mode-'+key+'" aria-pressed="'+(f.mode===key)+'">'+label+'</button>').join('')+'</div></div>'+
-    '<div class="scene"><b>対象画面</b><span>'+sceneName()+'</span></div>'+picker+
-    '<div><label class="label" for="note">改修内容</label><textarea id="note" class="editor '+(f.mode==='general'?'':'compact')+'" maxlength="1000" placeholder="気になったこと、どう変えたいかを書ける">'+escape(f.body)+'</textarea></div>'+
-    '<div><div class="attach" id="drop-area">'+button('＋ 画像を追加','attach')+'<input id="file-picker" type="file" hidden multiple accept="image/png,image/jpeg,image/webp,image/gif"><span>ドロップ・ペーストにも対応</span></div>'+filesList(f.files,true)+'</div>';
-  $('#actions').innerHTML='<div class="footer-buttons">'+button('下書きに保存','save-draft')+button('Codexに送信','send','primary')+'</div><p class="helper">受付確認と自動着手をデモ内で再現する</p>';
+  $('#content').innerHTML=(relationship?'<div class="scene"><b>'+receiptLabel(relationship.id)+' への'+(relationship.state==='running'?'追加指示':'再指摘')+'</b>'+button('関連を解除','unlink','flat')+'</div>':'')+
+    '<div class="modes">'+Object.entries(modeNames).map(([key,label])=>'<button type="button" class="mode '+(f.mode===key?'on':'')+'" data-action="mode-'+key+'" aria-pressed="'+(f.mode===key)+'">'+label+'</button>').join('')+'</div>'+
+    '<textarea id="note" aria-label="改修内容自由入力" class="editor" maxlength="1000" placeholder="改修内容自由入力">'+escape(f.body)+'</textarea>'+
+    '<div><div class="attach" id="drop-area">'+button('＋ 画像を追加','attach')+'<input id="file-picker" type="file" hidden multiple accept="image/png,image/jpeg,image/webp,image/gif"><span>またはD&amp;D</span></div>'+filesList(f.files,true)+'</div>'+picker;
+  $('#actions').innerHTML='<div class="footer-buttons">'+button('下書きに保存','save-draft')+button('Codexに送信','send','primary')+'</div>';
+  $('#recognition').textContent=[sceneName(),f.mode==='object'?(target?target.name:'オブジェクト未選択'):'',f.mode==='range'?(f.rect?'範囲指定あり':'範囲未指定'):''].filter(Boolean).join(' · ');
+  if(f.mode==='range'&&f.rect)drawCrop($('#crop-preview'),f.rect,state.orientation);
   $('#file-picker').onchange=event=>attach([...event.target.files]);
   updateSend();
 }
 
 function renderChecks() {
-  $('#actions').replaceChildren();
   const counts=kind=>checkItems[kind].filter((_,i)=>state.checks.has(kind+'-'+i)).length;
   const choices=[['function','機能単体テスト'],['design','デザイン確認']];
-  $('#content').innerHTML=heading('確認項目')+
+  $('#side-content').innerHTML=heading('確認項目')+
     '<div class="check-views">'+choices.map(([id,name])=>'<button type="button" class="check-view" data-action="check-'+id+'" aria-pressed="'+(id===state.checkKind)+'">'+name+' <span>'+counts(id)+' / '+checkItems[id].length+'</span></button>').join('')+'</div>'+
     '<ul class="requests checks">'+checkItems[state.checkKind].map((name,i)=>{
       const complete=state.checks.has(state.checkKind+'-'+i);
@@ -303,26 +201,25 @@ function renderChecks() {
 }
 
 function renderQueue() {
-  $('#actions').replaceChildren();
   const different=state.loaded!==state.served;
   const cardTitle=different?(state.loaded>state.served?'切戻し先を読み込める':'検証版を読み込める'):'配信版を読み込み済み';
-  $('#content').innerHTML='<div class="request-status">'+heading('受付状況')+button(state.paused?'新規着手を再開':'新規着手を停止','pause')+'</div>'+
-    '<p class="pill" style="align-self:flex-start'+(state.paused?';color:#7b5831;background:#f8eddc':'')+'"><i class="dot"></i>'+(state.paused?'新規着手を停止中':'自動着手 有効')+'</p>'+
+  $('#side-content').innerHTML='<div class="request-status">'+heading('受付状況')+button(state.paused?'新規着手を再開':'新規着手を停止','pause')+'</div>'+
+    '<p class="pill '+(state.paused?'paused':'')+'"><i class="dot"></i>'+(state.paused?'新規着手を停止中':'自動着手 有効')+'</p>'+
     '<div class="release-card"><strong>'+cardTitle+'</strong><p>配信版 '+version(state.served)+' · 読込版 '+version(state.loaded)+'</p><div class="release-actions">'+
     (different?button('試遊画面を再読込','reload','primary'):'')+button('版の詳細・切戻し','release-info')+'</div></div>'+
     '<div><span class="label">最近の依頼</span><ul class="requests">'+state.receipts.map(row=>'<li><div><strong>'+escape(row.title)+'</strong><small>'+receiptLabel(row.id)+' · '+escape(row.scene)+' · '+orientations[row.orientation]+'</small></div><div class="queue-status"><span class="badge '+row.state+'">'+statusNames[row.state]+'</span>'+button('詳細','receipt-'+row.id,'more-btn')+'</div></li>').join('')+'</ul></div>';
 }
 
 function renderDrafts() {
-  $('#actions').replaceChildren();
-  $('#content').innerHTML=heading('未送信の下書き')+
+  $('#side-content').innerHTML=heading('未送信の下書き')+
     (state.drafts.length?'<ul class="card-list">'+state.drafts.map(draft=>'<li><div><strong>'+escape(titleOf(draft.form))+'</strong><small>'+modeNames[draft.form.mode]+' · 添付 '+draft.form.files.length+' 件</small></div>'+button('開く','draft-'+draft.id)+'</li>').join('')+'</ul>':'<p class="context-note">保存した下書きはここに表示される。</p>');
 }
 
 function renderPanel() {
   renderTabs();
-  const render={compose:renderCompose,checks:renderChecks,queue:renderQueue,drafts:renderDrafts}[state.tab];
-  render();
+  $('#side-content').hidden=state.tab==='compose';
+  if(state.tab!=='compose')({checks:renderChecks,queue:renderQueue,drafts:renderDrafts}[state.tab])();
+  renderCompose();
   renderGame();
 }
 
@@ -358,6 +255,7 @@ function openDraft(id) {
   const restore=()=>{
     if(draftReady())state.drafts.unshift({id:state.nextDraft++,form:clone(state.form)});
     state.form=clone(draft.form);
+    if(state.form.rect&&state.form.rangeOrientation)state.orientation=state.form.rangeOrientation;
     state.drafts=state.drafts.filter(item=>item.id!==id);
     modal().close();
     selectTab('compose');
@@ -367,6 +265,7 @@ function openDraft(id) {
     showDialog('下書きを開く','<p>入力中の内容も下書きに保存して、選んだ下書きを開く。</p>',[['保存して開く',restore,'primary']]);
   }else{
     state.form=clone(draft.form);
+    if(state.form.rect&&state.form.rangeOrientation)state.orientation=state.form.rangeOrientation;
     state.drafts=state.drafts.filter(item=>item.id!==id);
     selectTab('compose');
     say('下書きを開いた');
@@ -391,7 +290,7 @@ async function attach(files) {
   updateSend();
   try{
     form.files.push(...await Promise.all(allowed.map(imageFile)));
-    if(form===state.form&&state.tab==='compose')renderCompose();
+    if(form===state.form)renderCompose();
     say(allowed.length<files.length?'対応する画像だけ追加した':'参考画像を追加した');
   }catch{
     say('参考画像を読み込めなかった');
@@ -550,10 +449,19 @@ function handle(action) {
     renderPanel();
   }else if(action.startsWith('target-')){
     if(!state.development)return;
-    state.form.target=action.slice(7);
+    const id=action.slice(7);
+    if(state.form.target!==id){
+      const [x,y,w,h]=targets[id][state.orientation];
+      const image=$('#game-image');
+      const width=image.naturalWidth||(state.orientation==='portrait'?372:756);
+      const height=image.naturalHeight||(state.orientation==='portrait'?808:349);
+      state.form.fields={x:Math.round(x*width/100),y:Math.round(y*height/100),width:Math.round(w*width/100),height:Math.round(h*height/100),opacity:1};
+    }
+    state.form.target=id;
     renderPanel();
   }else if(action==='clear-range'||action==='sample-range'){
     state.form.rect=action==='sample-range'?[20,25,55,38]:null;
+    state.form.rangeOrientation=state.orientation;
     renderPanel();
   }else if(action==='attach'){
     $('#file-picker').click();
@@ -609,7 +517,7 @@ $('#game-overlay').addEventListener('pointerup',event=>{
   if(!drag||drag.pointer!==event.pointerId)return;
   const rect=boxBetween(drag.point,ratioPoint(event,drag.layer));
   drag=null;
-  if(rect[2]>2&&rect[3]>2)state.form.rect=rect;
+  if(rect[2]>2&&rect[3]>2){state.form.rect=rect;state.form.rangeOrientation=state.orientation;}
   renderPanel();
 });
 $('#game-overlay').addEventListener('pointercancel',()=>{drag=null;renderGame();});
@@ -617,7 +525,7 @@ $('#game-overlay').addEventListener('pointercancel',()=>{drag=null;renderGame();
 document.addEventListener('click',event=>{
   const control=event.target.closest('button');
   if(!control||control.disabled)return;
-  if(control.dataset.tab)selectTab(control.dataset.tab);
+  if(control.dataset.tab)selectTab(state.tab===control.dataset.tab?'compose':control.dataset.tab);
   if(control.dataset.action)handle(control.dataset.action);
 });
 document.addEventListener('input',event=>{
@@ -630,7 +538,7 @@ document.addEventListener('input',event=>{
   }
 });
 document.addEventListener('paste',event=>{
-  if(state.tab!=='compose'||!event.clipboardData?.files.length)return;
+  if(modal().open||!event.clipboardData?.files.length)return;
   event.preventDefault();
   attach([...event.clipboardData.files]);
 });
