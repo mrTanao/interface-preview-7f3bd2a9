@@ -63,17 +63,37 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
  .stage-state,.stage-controls button{font-size:10px}.stage-controls{gap:3px}.editor{height:clamp(42px,8dvh,88px);padding:6px;font-size:16px}.attach,.target-row{padding:4px 7px}.attach button,.footer-buttons button{font-size:12px;padding:4px 7px}.range-preview canvas{max-height:160px}
 }
 @media(max-height:560px) and (min-width:701px){.editor{height:50px}.content{gap:6px}.panel-top,.details-scroll{padding-top:5px;padding-bottom:5px}.attach{padding-top:4px;padding-bottom:4px}}
+.tabs{border-bottom:4px double #64616e}
+.side-content{border-top:0}
+.segments{display:grid;grid-template-columns:1fr 1fr;background:var(--well);padding:3px;border:1px solid var(--line);border-radius:7px}
+.segments button{background:transparent;border-color:transparent;color:var(--muted);border-radius:4px;padding:5px 2px}
+.segments button[aria-pressed=true]{color:var(--accent);background:var(--active);border-color:#736080}
+.automation-row{display:flex;align-items:center;justify-content:space-between;gap:4px;container-type:inline-size}
+.auto-state{color:var(--green);font-size:11px;line-height:1.3}.auto-state b{font-size:10px}.auto-state.off{color:#e9c980}.auto-state.off b{font-size:15px;font-weight:900}.automation-row button{font-size:11px;padding:4px 5px}
+.flags,.object-tools{display:flex;flex-wrap:wrap;gap:5px}.flag{font-size:11px!important;color:#f0d396;background:transparent}.object-tools{padding:5px 8px}.object-tools button{font-size:12px;padding:3px 7px}
+.object-list{display:grid;gap:3px}.object-list label{display:flex;align-items:center;gap:10px;padding:7px 8px;border-bottom:1px solid var(--line)}.object-list small,.dialog-body small,.helper{color:var(--muted)}.object-list small{display:block}.dialog-body select,.dialog-body input[type=text]{font:inherit;color:var(--text);border:1px solid var(--line);background:var(--well);border-radius:5px;padding:5px;max-width:100%}.member-list{margin:0;padding-left:20px}
+.transform-handle{position:absolute;z-index:1;padding:0;width:20px;height:20px;font:15px/1 sans-serif;color:#211a2b;background:#f4d489;border:1px solid #3b3228;touch-action:none}.transform-handle[data-transform=move]{cursor:move}.transform-handle[data-transform=size]{cursor:nwse-resize}
+.prop:last-child{grid-column:auto;width:auto}.prop:has(#prop-opacity),.prop:has(#prop-fade){grid-column:1/-1;width:50%}.prop input[type=color]{width:100%;height:35px;padding:2px;border-radius:4px;border:1px solid var(--line);background:var(--well)}
+#scene-window,.scene-sample{position:absolute;inset:0;pointer-events:none}.mini-menu,.scene-sample article,#scene-window article{position:absolute;top:14%;left:8%;width:84%;padding:7px 9px;background:#24232ef0;border:1px solid #8d849e;border-radius:6px;color:white;font-size:12px}.scene-sample article,#scene-window article{top:32%;left:18%;width:64%;padding:12px;background:#282533;box-shadow:0 0 0 100vmax #16131c48}.design-preview{position:relative;isolation:isolate;overflow:hidden;margin:auto}.design-preview.portrait{height:min(32vh,240px);aspect-ratio:744/1616}.design-preview.landscape{width:min(100%,420px);aspect-ratio:1512/698}.design-preview img{width:100%;height:100%;display:block}.design-preview i{position:absolute;border:2px dashed #ffd477}.design-preview.portrait .mini-menu,.design-preview.portrait article{font-size:9px;padding:4px}.play-prompt,.review-meta{color:var(--accent)}.badge.attention,.badge.unknown{color:#efd09a}.dialog-body details{font-size:13px}.dialog-body summary{cursor:pointer}.dialog-body h3{font-size:14px}
+@container (max-width:370px){.prop label{overflow-wrap:anywhere}}
+@media(max-width:700px){.tabs{border-bottom:0}.sidebar{border-bottom:4px double #64616e}.side-content{border-top:0}}
+
+#attention-flags{padding:5px 9px}#attention-flags .flag{padding:2px 5px}
+@media(max-width:700px){#attention-flags{display:none}.sidebar:has(#attention-flags:not([hidden])) [data-tab=queue]::after{content:'!';border:1px solid currentColor;color:#efd09a;padding:0 4px;border-radius:3px;font-size:11px}.side-content .flags{display:flex}}
+@media(min-width:701px){.side-content .flags{display:none}}
+#attention-flags{padding:5px 0 0}.automation-row{display:grid;grid-template-columns:minmax(0,1fr) max-content}.automation-row button{white-space:nowrap;padding-inline:3px}.auto-state{font-size:clamp(10px,6cqw,11px)}.side-content .queue-status{flex-wrap:nowrap}
+@media(max-width:700px){.side-content{inset-block-start:calc(100% + 4px);max-height:calc(36dvh - 22px)}}
 </style>
 <body>
 <main class="layout">
  <aside id="sidebar" class="sidebar" aria-label="試遊管理">
-  <header class="site"><div class="brand"><img id="emblem" alt=""><strong>神箱</strong><span>Web試遊版</span></div><div class="header-info"><span class="build">読込版<code id="loaded-build"></code></span><span class="pill">UIデモ</span></div></header>
-  <nav class="tabs" aria-label="試遊管理"><button type="button" class="tab" data-tab="checks">確認</button><button type="button" class="tab" data-tab="queue">受付</button><button type="button" class="tab" data-tab="drafts">下書き <span class="count" id="draft-count"></span></button></nav>
+  <header class="site"><div class="brand"><img id="emblem" alt=""><strong>神箱</strong><span>Web試遊版</span></div><div class="header-info"><span class="build">読込版<code id="loaded-build"></code></span><span class="pill">UIデモ</span></div><div id="attention-flags" class="flags" aria-live="polite" hidden></div></header>
+  <nav class="tabs" aria-label="試遊管理"><button type="button" class="tab" data-tab="checks">機能テスト</button><button type="button" class="tab" data-tab="queue">依頼一覧 <span class="count" id="receipt-count" aria-label="改修完了数／送信数"></span></button></nav>
   <div class="side-content" id="side-content" hidden></div>
  </aside>
  <section class="stage" aria-label="試遊画面">
   <div class="sidebar-divider" tabindex="0" role="separator" aria-orientation="vertical" aria-label="左サイドバーの幅" aria-controls="sidebar" aria-valuemin="130" aria-valuenow="180" aria-valuemax="440" title="ドラッグまたは左右キーで幅を変更"></div>
-  <div class="game-area"><div class="game portrait" id="game"><img id="game-image" alt="ゲーム画面の見本"><div id="game-overlay"></div></div></div>
+  <div class="game-area"><div class="game portrait" id="game"><img id="game-image" alt="ゲーム画面の見本"><div id="scene-window"></div><div id="game-overlay"></div></div></div>
  </section>
  <aside class="developer" aria-label="開発パネル">
   <div class="panel-top"><h1>開発パネル</h1><div class="stage-controls"><span class="stage-state" id="stage-state"><i class="dot"></i><span></span></span><span class="orient" aria-label="画面方向"><button type="button" data-action="portrait">縦画面</button><button type="button" data-action="landscape">横画面</button></span><button type="button" class="game-action" data-action="development"></button></div></div>
@@ -91,11 +111,14 @@ const escape = value => String(value).replace(/[&<>"']/g, char => ({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
 })[char]);
 function selectionLabel(form){
-  return [targets[form.target]?.name,form.rect?'範囲指定':''].filter(Boolean).join(' ＋ ') || '全般';
+  return [selectedIds(form).map(id=>targets[id].name).join('・'),form.rect?'範囲指定':''].filter(Boolean).join(' ＋ ') || '全般';
 }
 const orientations = {portrait:'縦画面', landscape:'横画面'};
-const statusNames = {checking:'未着手', waiting:'未着手', running:'改修中', stopped:'改修中', ready:'実装済み'};
+const statusNames = {attention:'要確認',unknown:'状態不明',cancelled:'取消済み',cancelling:'取消処理中',checking:'未着手', waiting:'未着手', running:'改修中', stopped:'改修中', ready:'実装済み'};
 const targets = {
+  household:{name:'町民名',scene:'世帯・町民の詳細',portrait:[22,36,55,8],landscape:[30,35,35,11]},
+  remove:{name:'撤去ボタン',scene:'民家の撤去確認',portrait:[35,57,30,6],landscape:[41,57,18,8]},
+  balance:{name:'資源内訳の数値',scene:'資源内訳',portrait:[52,40,26,7],landscape:[52,40,18,10]},
   menu:{name:'メニュー',portrait:[3.8,1.7,11.8,5.6],landscape:[1.8,3.8,5.8,13.0]},
   resources:{name:'資源表示',portrait:[15,1.7,74,5.7],landscape:[7.6,3.8,38,13.0]},
   center:{name:'島の中央',portrait:[85,92.4,12.5,5.8],landscape:[92.3,82,6.5,15]}
@@ -115,7 +138,8 @@ const state = {
   feedback:'', drafts:[{id:1,form:setInitialDraft()}], nextDraft:2, nextReceipt:2,
   paused:false, loaded:2, served:2, nextVersion:3, parents:new Map([[2,1]]),
   receipts:[{id:1,title:'資源内訳を読みやすくする',state:'ready',form:{...fresh(),body:'資源の内訳で、現在の所持数を上部にそろえる。'},scene:'資源内訳',orientation:'portrait',version:2,updates:[]}],
-  checkKind:'function', checks:new Set()
+  queueView:'sent',countIds:[], groups:[{id:'hud',name:'ゲーム画面',members:['menu','resources','center']}],
+  groupSync:'同期済み', history:{}, review:null, checkKind:'function', checks:new Set()
 };
 let finishTimer = null;
 let drag = null;
@@ -140,6 +164,7 @@ function clearProblem() {
 }
 
 function selectTab(tab) {
+  if(tab==='drafts'){tab='queue';state.queueView='drafts';}
   state.tab=tab;
   clearProblem();
   renderPanel();
@@ -161,9 +186,9 @@ function renderGame() {
   }
   const overlay=$('#game-overlay');
   drag=null;
+  $('#scene-window').innerHTML=sceneContent(state.scene);
   if(!state.development) {overlay.replaceChildren();return;}
-  const buttons=Object.entries(targets).map(([id,target])=>'<button type="button" class="game-target" aria-label="'+target.name+'" title="'+target.name+'" data-action="target-'+id+'" aria-pressed="'+(state.form.target===id)+'" style="'+rectStyle(target[state.orientation])+'"></button>').join('');
-  overlay.innerHTML='<div class="range-layer">'+buttons+'<span class="range-box" '+(state.form.rect?'style="'+rectStyle(state.form.rect)+'"':'hidden')+'></span></div>';
+  overlay.innerHTML='<div class="range-layer">'+stageObjects()+'<span class="range-box" '+(state.form.rect?'style="'+rectStyle(state.form.rect)+'"':'hidden')+'></span></div>';
 }
 
 function renderTabs() {
@@ -173,7 +198,13 @@ function renderTabs() {
     tab.setAttribute('aria-expanded',String(active));
     tab.setAttribute('aria-controls','side-content');
   }
-  $('#draft-count').textContent=state.drafts.length;
+  const counted=state.receipts.filter(r=>state.countIds.includes(r.id));
+  for(const r of state.receipts)for(const f of r.updates)if(state.countIds.includes(f.updateId))counted.push(r);
+  $('#receipt-count').textContent=counted.filter(r=>r.state==='ready').length+' / '+counted.length;
+  $('#receipt-count').title='改修完了数／送信数';
+  const flags=state.receipts.filter(r=>['attention','unknown'].includes(r.state));
+  $('#attention-flags').innerHTML=flags.map(r=>button(statusNames[r.state]+' · '+receiptLabel(r.id),'receipt-'+r.id,'flag')).join('');
+  $('#attention-flags').hidden=!flags.length||state.tab==='queue';
 }
 
 function filesList(files,editable) {
@@ -199,23 +230,157 @@ async function drawCrop(canvas,rect,orientation) {
   }
 }
 
+const fieldLabels={x:'横位置 (X)',y:'縦位置 (Y)',width:'幅 (W)',height:'高さ (H)',opacity:'不透明度 (%)',font:'文字サイズ',color:'文字色',fade:'フェード (ms)'};
+const textObjects=['menu','resources','household','remove','balance'];
+const imageSize={portrait:[744,1616],landscape:[1512,698]};
+function selectedIds(form=state.form){
+  return (form.selected||[form.target]).filter(id=>Object.hasOwn(targets,id));
+}
+function fieldValue(id,key,orientation=state.orientation){
+  const obj=targets[id],f=state.form;
+  const override=f.edits?.[orientation]?.[id]?.[key];
+  if(override!==undefined)return override;
+  const i=['x','y','width','height'].indexOf(key);
+  if(i>=0)return Math.round(obj[orientation][i]*imageSize[orientation][i%2]/100);
+  return ({opacity:100,font:id==='menu'?16:14,color:'#eeedf3',fade:200})[key];
+}
+function storeField(id,key,value){
+  const f=state.form;
+  f.edits??={};
+  const edits=f.edits[state.orientation]??={};
+  (edits[id]??={})[key]=value;
+}
+function syncFields(){
+  const f=state.form;
+  if(!f.target)return;
+  f.fields=Object.fromEntries(Object.keys(fieldLabels).map(key=>[key,fieldValue(f.target,key)]));
+  f.fields.opacity/=100;
+}
+function setSelection(ids){
+  state.form.selected=[...new Set(ids)];
+  state.form.target=ids[0]||null;
+  syncFields();
+}
+function chooseTarget(id,add){
+  const current=selectedIds();
+  setSelection(add?(current.includes(id)?current.filter(x=>x!==id):[...current,id]):[id]);
+  renderPanel();
+}
+function writeField(key,raw){
+  if(raw==='')return;
+  let value=key==='color'?raw:Number(raw);
+  if(key!=='color'&&!Number.isFinite(value))return;
+  if(key==='opacity')value=Math.max(0,Math.min(100,value));
+  if(['width','height','font','fade'].includes(key))value=Math.max(key==='fade'?0:1,value);
+  for(const id of selectedIds())storeField(id,key,value);
+  syncFields();
+}
+function visibleObject(id){
+  const scene=targets[id].scene;
+  return !scene||scene===state.scene;
+}
+function objectRect(id){
+  const size=imageSize[state.orientation];
+  return ['x','y','width','height'].map((key,i)=>100*fieldValue(id,key)/size[i%2]);
+}
+function stageObjects(){
+  const ids=selectedIds();
+  const visible=Object.keys(targets).filter(visibleObject);
+  const boxes=visible.map(id=>'<button type="button" class="game-target" aria-label="'+targets[id].name+'" title="'+targets[id].name+'" data-action="target-'+id+'" aria-pressed="'+ids.includes(id)+'" style="'+rectStyle(objectRect(id))+'"></button>').join('');
+  const anchor=ids.find(id=>visible.includes(id));
+  if(!anchor)return boxes;
+  const [x,y,w,h]=objectRect(anchor);
+  const handles=['move','size'].map((tool,i)=>'<button type="button" class="transform-handle" data-transform="'+tool+'" aria-label="'+(i?'選択対象をリサイズ':'選択対象を移動')+'" title="'+(i?'ドラッグでサイズ変更':'ドラッグで移動')+'" style="left:'+Math.min(95,Math.max(0,x+(i?w:0)))+'%;top:'+Math.min(94,Math.max(0,y+h))+'%">'+(i?'⤡':'✥')+'</button>').join('');
+  return boxes+handles;
+}
+function transformDrag(event,commit){
+  const [x,y]=ratioPoint(event,drag.layer),dim=imageSize[state.orientation];
+  const dx=Math.round((x-drag.point[0])*dim[0]/100),dy=Math.round((y-drag.point[1])*dim[1]/100);
+  const keys=drag.tool==='move'?['x','y']:['width','height'];
+  for(const id of selectedIds().filter(visibleObject)){
+    const next=keys.map((key,i)=>Math.max(drag.tool==='move'?-Infinity:1,fieldValue(id,key)+(i?dy:dx)));
+    if(commit)keys.forEach((key,i)=>storeField(id,key,next[i]));
+    else{
+      const rect=objectRect(id),offset=drag.tool==='move'?0:2;
+      next.forEach((v,i)=>rect[offset+i]=100*v/dim[i]);
+      drag.layer.querySelector('[data-action="target-'+id+'"]').style.cssText=rectStyle(rect);
+    }
+  }
+  if(commit)syncFields();
+}
+function propertyControl(key,ids){
+  const value=fieldValue(ids[0],key), mixed=ids.some(id=>fieldValue(id,key)!==value);
+  const label='<label for="prop-'+key+'">'+fieldLabels[key]+'</label>';
+  if(key==='color')return '<div class="prop">'+label+'<span><input type="color" id="prop-color" data-field="color" value="'+escape(value)+'">'+(mixed?' 混在':'')+'</span></div>';
+  const limit=key==='opacity'?'min="0" max="100"':key==='fade'?'min="0"':['width','height','font'].includes(key)?'min="1"':'';
+  return '<div class="prop">'+label+'<div class="number-box"><input id="prop-'+key+'" data-field="'+key+'" type="number" step="1" '+limit+' value="'+(mixed?'':value)+'" placeholder="混在"><button type="button" data-step="up" aria-label="'+fieldLabels[key]+'を1増やす">▲</button><button type="button" data-step="down" aria-label="'+fieldLabels[key]+'を1減らす">▼</button></div></div>';
+}
+function objectInspector(ready){
+  const ids=selectedIds();
+  const keys=Object.keys(fieldLabels).filter(key=>!['font','color'].includes(key)||ids.every(id=>textObjects.includes(id)));
+  const title=ids.length===1?targets[ids[0]].name+'：設定値':ids.length?ids.length+'件の共通設定':'Object選択';
+  return '<section class="object-card" aria-label="Object選択"><div class="target-row"><h3>'+title+'</h3>'+(ids.length?button('選択を解除','clear-target','flat'):'')+'</div>'+
+    (ready?'<div class="object-tools">'+button('対象一覧','object-list')+button('グループ管理','group-manager')+'</div>':'')+
+    (ids.length?'<div class="props">'+keys.map(k=>propertyControl(k,ids)).join('')+'</div>':'<p class="helper">'+(ready?'クリックで選択、Ctrl＋クリックで追加・解除':'開発モードでObjectを選択')+'</p>')+'</section>';
+}
+let objectFilter='*';
+function groupPicker(value,all){
+  return '<label>グループ <select id="group-picker">'+(all?'<option value="*">すべての対象</option>':'')+state.groups.map(g=>'<option value="'+escape(g.id)+'" '+(value===g.id?'selected':'')+'>'+escape(g.name)+'</option>').join('')+'</select></label>';
+}
+function objectChecks(ids,checked){
+  return '<div class="object-list">'+ids.map(id=>'<label><input type="checkbox" data-object="'+id+'" '+(checked.includes(id)?'checked':'')+'><span>'+targets[id].name+'<small>'+ (targets[id].scene||'町の俯瞰')+'</small></span></label>').join('')+'</div>';
+}
+function openObjectList(){
+  const group=state.groups.find(g=>g.id===objectFilter);
+  const ids=group?group.members:Object.keys(targets);
+  showDialog('対象一覧',groupPicker(group?.id||'*',true)+objectChecks(ids,selectedIds()),[
+    ['表示中を全選択',()=>{setSelection([...selectedIds(),...ids]);renderPanel();openObjectList();}],
+    ['全解除',()=>{setSelection([]);renderPanel();openObjectList();}]
+  ]);
+  $('#group-picker').onchange=e=>{objectFilter=e.target.value;openObjectList();};
+  $('#dialog-body').querySelectorAll('[data-object]').forEach(el=>el.onchange=()=>{chooseTarget(el.dataset.object,true);saveProgress();});
+}
+let syncTimer;
+function syncGroups(){
+  state.groupSync='送信中';
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(()=>{
+    try{
+      if(!navigator.onLine)throw Error('offline');
+      localStorage.setItem('kamihako.demo.groups',JSON.stringify(state.groups));
+      state.groupSync='同期済み';
+    }catch{state.groupSync='同期失敗';}
+    const el=$('[data-group-sync]');
+    if(el&&modal().open)openGroups($('#group-picker')?.value);
+    saveProgress();
+  },550);
+}
+function openGroups(id=state.groups[0]?.id){
+  const g=state.groups.find(x=>x.id===id);
+  const actions=[['新規グループ',()=>editGroup()]];
+  if(g)actions.push(['グループ解除',()=>showDialog('グループを解除', '<p>'+escape(g.name)+' の所属を解除します。</p>',[['解除する',()=>{state.groups=state.groups.filter(x=>x.id!==g.id);syncGroups();openGroups();}]])],['編集',()=>editGroup(g),'primary']);
+  showDialog('グループ管理',(g?groupPicker(g.id,false)+'<ul class="member-list">'+g.members.map(k=>'<li>'+targets[k].name+' · '+(targets[k].scene||'町の俯瞰')+'</li>').join('')+'</ul>':'<p>グループはありません。</p>')+'<small data-group-sync>Drive同期（デモ） '+state.groupSync+'</small>',actions);
+  if(state.groupSync==='同期失敗'){
+    const retry=document.createElement('button');retry.textContent='同期を再試行';
+    retry.onclick=()=>{syncGroups();openGroups(id);};$('#dialog-buttons').append(retry);
+  }
+  if(g)$('#group-picker').onchange=e=>openGroups(e.target.value);
+}
+function editGroup(g){
+  showDialog(g?'グループを編集':'新規グループ','<label>グループ名 <input type="text" maxlength="50" id="group-name" value="'+escape(g?.name||'')+'"></label>'+objectChecks(Object.keys(targets),g?.members||selectedIds()),[['保存',()=>{
+    const name=$('#group-name').value.trim();if(!name){$('#group-name').focus();return;}
+    const members=[...$('#dialog-body').querySelectorAll('input[data-object]:checked')].map(el=>el.dataset.object);
+    const item={id:g?.id||crypto.randomUUID(),name,members};
+    if(g)state.groups[state.groups.indexOf(g)]=item;else state.groups.push(item);
+    syncGroups();openGroups(item.id);
+  },'primary']]);
+}
+
 function renderCompose() {
   const f=state.form;
   const relationship=state.receipts.find(row=>row.id===f.related);
   const ready=state.development;
-  const target=f.target&&targets[f.target];
-  const fields={x:'横位置 (X)',y:'縦位置 (Y)',width:'幅 (W)',height:'高さ (H)',opacity:'不透明度 (%)'};
-  const props=target?'<div class="props">'+Object.entries(fields).map(([key,label])=>{
-    const percent=key==='opacity';
-    const value=percent?Number((f.fields[key]*100).toFixed(8)):Number(f.fields[key]);
-    return `<div class="prop"><label for="prop-${key}">${label}</label>
-      <div class="number-box"><input id="prop-${key}" type="number" data-field="${key}" value="${value}" step="1" ${percent?'min="0" max="100"':''}>
-        <button type="button" data-step="up" aria-label="${label}を1増やす">▲</button>
-        <button type="button" data-step="down" aria-label="${label}を1減らす">▼</button>
-      </div></div>`;
-  }).join('')+'</div>':'';
-  const objectCard='<section class="object-card" aria-label="Object選択"><div class="target-row"><h3>'+(target?escape(target.name)+'：設定値':'Object選択')+'</h3>'+(target?button('選択を解除','clear-target','flat'):'')+'</div>'+
-    (target?props:'<p class="helper">'+(ready?'試遊画面のObjectをタップまたはクリック':'開発モードでObjectを選択')+'</p>')+'</section>';
+  const objectCard=objectInspector(ready);
   const rangeCard='<section class="range-preview" aria-label="範囲指定"><div class="target-row"><h3>範囲指定</h3>'+(f.rect?button('選択を解除','clear-range','flat'):'')+'</div>'+
     (f.rect?'<canvas id="crop-preview" role="img" aria-label="選択した範囲の切り抜き"></canvas>':'<p class="helper">'+(ready?'試遊画面をドラッグ '+button('中央を選ぶ','sample-range','flat'):'開発モードで範囲を選択')+'</p>')+'</section>';
   $('#content').innerHTML=(relationship?'<div class="scene"><b>'+receiptLabel(relationship.id)+' への'+(relationship.state==='running'?'追加指示':'再指摘')+'</b>'+button('関連を解除','unlink','flat')+'</div>':'')+
@@ -228,32 +393,112 @@ function renderCompose() {
   updateSend();
 }
 
-function renderChecks() {
-  const counts=kind=>checkItems[kind].filter((_,i)=>state.checks.has(kind+'-'+i)).length;
-  const choices=[['function','機能単体テスト'],['design','デザイン確認']];
-  $('#side-content').innerHTML=heading('確認項目')+
-    '<div class="check-views">'+choices.map(([id,name])=>'<button type="button" class="check-view" data-action="check-'+id+'" aria-pressed="'+(id===state.checkKind)+'">'+name+' <span>'+counts(id)+' / '+checkItems[id].length+'</span></button>').join('')+'</div>'+
-    '<ul class="requests checks">'+checkItems[state.checkKind].map((name,i)=>{
-      const complete=state.checks.has(state.checkKind+'-'+i);
-      return '<li class="check-row"><strong>'+name+'</strong><div class="queue-status"><span class="badge '+(complete?'':'waiting')+'">'+(complete?'確認済み':'未確認')+'</span>'+button('開く','check-open-'+i,'more-btn')+'</div></li>';
-    }).join('')+'</ul>';
+function initializeWorkspace(){
+  if(state.tab==='drafts'){state.tab='queue';state.queueView='drafts';}
+  if(!state.workspaceVersion){
+    for(const f of [state.form,...state.drafts.map(d=>d.form)]){
+      if(!f.target||f.edits||!targets[f.target])continue;
+      const values={...f.fields,opacity:Math.round((f.fields.opacity??1)*100)};
+      f.edits={[f.rangeOrientation||state.orientation]:{[f.target]:values}};
+    }
+    for(const key of state.checks){
+      const [kind,index]=key.split('-');
+      if(!checkItems[kind]?.[Number(index)])continue;
+      for(const target of reviewParts(kind,Number(index))){
+        state.history[reviewKey(kind,index,target)]=[{version:state.loaded,source:'本人',result:'合格'}];
+      }
+    }
+    for(const [status,title] of [['attention','町民詳細の対象を確認する'],['unknown','資源表示の状態を再取得する']]){
+      state.receipts.push({id:state.nextReceipt++,state:status,title,scene:'町の俯瞰',orientation:'portrait',form:{...fresh(),body:title},updates:[],example:true});
+    }
+    state.workspaceVersion=1;
+  }
+  try{
+    const raw=localStorage.getItem('kamihako.demo.groups');
+    if(raw&&state.groupSync==='同期済み')state.groups=JSON.parse(raw);
+  }catch{state.groupSync='同期失敗';}
+  for(const [key,records] of Object.entries(state.history)){
+    if(key.startsWith('function-')&&records.at(-1)?.regression==='確認中')simulateRegression(records.at(-1));
+  }
+  if(state.groupSync==='送信中')syncGroups();
+  state.countIds=state.receipts.filter(r=>!['ready','cancelled'].includes(r.state)).map(r=>r.id);
+  for(const row of state.receipts.filter(r=>state.countIds.includes(r.id))){
+    for(const f of row.updates)if(f.updateId)state.countIds.push(f.updateId);
+  }
+  saveProgress();
 }
-
-function renderQueue() {
-  $('#side-content').innerHTML='<div class="request-status">'+heading('受付状況')+button(state.paused?'Codex改修再開':'Codex改修停止','pause')+'</div>'+
-    '<p class="pill '+(state.paused?'paused':'')+'"><i class="dot"></i>Codex自動改修 '+(state.paused?'OFF':'ON')+'</p>'+
-    '<div><span class="label">最近の依頼</span><ul class="requests">'+state.receipts.map(row=>'<li><div><strong>'+escape(row.title)+'</strong><small>'+receiptLabel(row.id)+' · '+escape(row.scene)+' · '+orientations[row.orientation]+'</small></div><div class="queue-status"><span class="badge '+row.state+'">'+statusNames[row.state]+'</span>'+button('詳細','receipt-'+row.id,'more-btn')+'</div></li>').join('')+'</ul></div>';
+function card(title,meta,badge,style,action){
+  return '<li><div><strong>'+escape(title)+'</strong><small>'+escape(meta)+'</small></div><div class="queue-status"><span class="badge '+style+'">'+escape(badge)+'</span>'+button('詳細',action,'more-btn')+'</div></li>';
 }
-
-function renderDrafts() {
-  $('#side-content').innerHTML=heading('未送信の下書き')+
-    (state.drafts.length?'<ul class="card-list">'+state.drafts.map(draft=>'<li><div><strong>'+escape(titleOf(draft.form))+'</strong><small>'+escape(selectionLabel(draft.form))+' · 添付 '+draft.form.files.length+' 件</small></div>'+button('開く','draft-'+draft.id)+'</li>').join('')+'</ul>':'<p class="context-note">保存した下書きはここに表示される。</p>');
+function renderQueue(){
+  const drafts=state.queueView==='drafts';
+  const switches='<div class="segments" aria-label="依頼の表示">'+[['sent','送信済み'],['drafts','下書き']].map(([v,t])=>'<button type="button" data-action="view-'+v+'" aria-pressed="'+(state.queueView===v)+'">'+t+'</button>').join('')+'</div>';
+  const auto='<div class="automation-row"><span class="auto-state '+(state.paused?'off':'')+'"><b aria-hidden="true">'+(state.paused?'−':'●')+'</b> Codex自動改修 '+(state.paused?'OFF':'ON')+'</span>'+button(state.paused?'Codex改修再開':'Codex改修停止','pause')+'</div>';
+  const cards=drafts?state.drafts.map(d=>card(titleOf(d.form),selectionLabel(d.form)+' · 添付 '+d.form.files.length+' 件','下書き','draft','draft-info-'+d.id)):
+    state.receipts.map(r=>card(r.title,receiptLabel(r.id)+' · '+r.scene+' · '+orientations[r.orientation],statusNames[r.state],r.state,'receipt-'+r.id));
+  $('#side-content').innerHTML=switches+auto+(cards.length?'<ul class="requests">'+cards.join('')+'</ul>':'<p class="helper">下書きはありません。</p>');
+}
+function showDraft(id){
+  const d=state.drafts.find(x=>x.id===id);if(!d)return;
+  const summary='<p>下書き · '+escape(selectionLabel(d.form))+'</p><p class="note-body">'+escape(d.form.body||titleOf(d.form))+'</p>'+filesList(d.form.files,false);
+  showDialog(titleOf(d.form),summary,[['破棄',()=>showDialog('下書きを破棄','<p>'+escape(titleOf(d.form))+' を破棄しますか？</p>',[['破棄する',()=>{
+    state.drafts=state.drafts.filter(x=>x.id!==id);modal().close();renderPanel();saveProgress();
+  }]])],['編集を開く',()=>{modal().close();openDraft(id);},'primary']]);
+}
+function receiptInfo(row){
+  const parts=[];
+  if(row.example)parts.push('<p class="helper">デモの状態例</p>');
+  if(row.state==='attention')parts.push('<p>要確認 · 改修する町民詳細の対象について、担当スレッドで確認してください。</p>');
+  if(row.state==='unknown')parts.push('<p>状態不明 · 直近の状態を取得できませんでした。</p>');
+  if(row.cancelNote)parts.push('<p role="status">'+escape(row.cancelNote)+'</p>');
+  if(row.state==='ready')parts.push('<h3>改修結果</h3><p>'+escape(row.result||(row.id===1?'資源内訳の所持数を上部に配置（デモ）':'検証版に反映（デモ）'))+'</p>');
+  if(row.form.related)parts.push('<p>関連元 '+button(receiptLabel(row.form.related),'receipt-'+row.form.related)+'</p>');
+  const edits=row.form.edits?.[row.orientation]||{};
+  for(const [id,changes] of Object.entries(edits)){
+    if(!selectedIds(row.form).includes(id))continue;
+    parts.push('<p>'+targets[id].name+' · '+Object.entries(changes).map(([k,v])=>escape(fieldLabels[k])+' '+escape(v)).join(' ／ ')+'</p>');
+  }
+  if(row.updates.length){
+    parts.push('<h3>追加指示</h3>');
+    row.updates.forEach((f,i)=>parts.push('<div class="note-body"><small>'+escape(f.updateId||receiptLabel(row.id)+'-'+(i+1))+' · 送達済み · '+(row.state==='ready'?version(row.version)+' に反映':'反映待ち')+'</small><p>'+escape(f.body||selectionLabel(f))+'</p>'+filesList(f.files,false)+'</div>'));
+  }
+  return parts.join('');
+}
+function askCancel(row){
+  delete modal().dataset.receipt;
+  showDialog('未着手の依頼を取消', '<p>'+receiptLabel(row.id)+' '+escape(row.title)+'</p>',[['取消を申請',()=>{
+    if(['checking','waiting'].includes(row.state)){row.state='cancelling';row.cancelNote='取消処理中';finishCancel(row);}
+    else row.cancelNote='取消不成立 · 既に着手したため取り消せません。';
+    renderQueue();showReceipt(row.id);saveProgress();
+  }]]);
+}
+function finishCancel(row){
+  setTimeout(()=>{
+    if(row.state!=='cancelling')return;
+    row.state='cancelled';row.cancelNote='取消成立 · 改修対象から外しました。';
+    if(state.tab==='queue')renderQueue();
+    if(modal().open&&modal().dataset.receipt===String(row.id))showReceipt(row.id);
+    saveProgress();
+  },600);
+}
+function resolveStatus(row){
+  row.state='waiting';
+  renderPanel();showReceipt(row.id);processQueue();saveProgress();
+}
+function handleWorkspaceAction(action){
+  if(action==='object-list')openObjectList();
+  else if(action==='group-manager')openGroups();
+  else if(action.startsWith('view-')){state.queueView=action.slice(5);renderQueue();}
+  else if(action.startsWith('draft-info-'))showDraft(Number(action.slice(11)));
+  else if(action==='through-play'){modal().close();state.development=false;state.scene='町の俯瞰';selectTab('compose');say('通しプレイを開始した');}
+  else return false;
+  return true;
 }
 
 function renderPanel() {
   renderTabs();
   $('#side-content').hidden=state.tab==='compose';
-  if(state.tab!=='compose')({checks:renderChecks,queue:renderQueue,drafts:renderDrafts}[state.tab])();
+  if(state.tab!=='compose')(state.tab==='checks'?renderChecks:renderQueue)();
   renderCompose();
   renderGame();
 }
@@ -275,7 +520,7 @@ function draftReady() {
 function saveDraft() {
   if(fileRead){say('画像を読み込み中');return;}
   if(!draftReady()){say('改修内容や参考画像を入力してから保存できる。');return;}
-  state.drafts.unshift({id:state.nextDraft++,form:clone(state.form)});
+  state.drafts.unshift({id:state.nextDraft++,form:clone(state.form),scene:state.scene,orientation:state.orientation});
   state.form=fresh();
   selectTab('drafts');
   say('下書きを保存した');
@@ -285,9 +530,11 @@ function openDraft(id) {
   const draft=state.drafts.find(item=>item.id===id);
   if(!draft)return;
   const restore=()=>{
-    if(draftReady())state.drafts.unshift({id:state.nextDraft++,form:clone(state.form)});
+    if(draftReady())state.drafts.unshift({id:state.nextDraft++,form:clone(state.form),scene:state.scene,orientation:state.orientation});
     state.form=clone(draft.form);
-    if(state.form.rect&&state.form.rangeOrientation)state.orientation=state.form.rangeOrientation;
+    if(draft.orientation||state.form.rangeOrientation)state.orientation=draft.orientation||state.form.rangeOrientation;
+    if(draft.scene)state.scene=draft.scene;
+    if(state.form.target||state.form.rect)state.development=true;
     state.drafts=state.drafts.filter(item=>item.id!==id);
     modal().close();
     selectTab('compose');
@@ -297,7 +544,9 @@ function openDraft(id) {
     showDialog('下書きを開く','<p>入力中の内容も下書きに保存して、選んだ下書きを開く。</p>',[['保存して開く',restore,'primary']]);
   }else{
     state.form=clone(draft.form);
-    if(state.form.rect&&state.form.rangeOrientation)state.orientation=state.form.rangeOrientation;
+    if(draft.orientation||state.form.rangeOrientation)state.orientation=draft.orientation||state.form.rangeOrientation;
+    if(draft.scene)state.scene=draft.scene;
+    if(state.form.target||state.form.rect)state.development=true;
     state.drafts=state.drafts.filter(item=>item.id!==id);
     selectTab('compose');
     say('下書きを開いた');
@@ -335,16 +584,19 @@ async function attach(files) {
 
 function send() {
   if(!submitReady())return;
+  state.queueView='sent';
   const form=clone(state.form);
   const related=state.receipts.find(row=>row.id===form.related);
   if(related?.state==='running'){
-    related.updates.push(form);
+    form.updateId=receiptLabel(related.id)+'-'+(related.updates.length+1);
+    related.updates.push(form);state.countIds.push(form.updateId);
     state.form=fresh();
     selectTab('queue');
     say('追加指示を受付済み。実行中の依頼に表示した');
     return;
   }
   const row={id:state.nextReceipt++,title:titleOf(form),scene:state.scene,orientation:state.orientation,form,state:'checking',updates:[]};
+  state.countIds.push(row.id);
   state.receipts.unshift(row);
   state.form=fresh();
   selectTab('queue');
@@ -354,6 +606,7 @@ function send() {
 
 function confirmReceipt(row) {
   window.setTimeout(()=>{
+    if(row.state!=='checking')return;
     row.state='waiting';
     if(state.tab==='queue'){
       renderQueue();
@@ -377,6 +630,9 @@ function processQueue() {
   finishTimer=window.setTimeout(()=>{
     row.state='ready';
     row.version=state.nextVersion++;
+    markAffected(row);
+    row.result=row.form.body?'指摘「'+row.title+'」を検証版に反映（デモ）':selectionLabel(row.form)+'の設定を検証版に反映（デモ）';
+    renderTabs();
     state.parents.set(row.version,state.served);
     state.served=row.version;
     delete row.dueAt;
@@ -417,19 +673,132 @@ function showDialog(title,body,actions=[]) {
 }
 modal().addEventListener('close',()=>{delete modal().dataset.receipt;});
 
-function openCheck(i) {
-  const kind=state.checkKind;
-  const item=checkItems[kind][i];
-  if(!item)return;
-  const key=kind+'-'+i;
-  const checked=state.checks.has(key);
-  showDialog(item,'<p>試遊画面の確認項目。ここでは確認結果の記録を試せる。</p>',[[checked?'未確認に戻す':'確認済みにする',()=>{
-    if(checked)state.checks.delete(key);
-    else state.checks.add(key);
-    modal().close();
-    renderChecks();
-    say(checked?'未確認に戻した':'確認済みにした');
+const reviewScenes={
+  '町の俯瞰':['menu','resources','center'],
+  'メニュー':['menu'],
+  '世帯・町民の詳細':['household'],
+  '民家の撤去確認':['remove'],
+  '資源内訳':['balance']
+};
+function sceneContent(scene){
+  const content={
+    'メニュー':'<div class="mini-menu">町民一覧　 建築　 資源内訳</div>',
+    '世帯・町民の詳細':'<div class="mini-menu">メニュー　›　町民一覧</div><article><strong>町民の詳細</strong><p>世帯 01　／　住民 2人</p></article>',
+    '民家の撤去確認':'<div class="mini-menu">建築　›　民家</div><article><strong>民家を撤去しますか？</strong><p>戻る　　撤去</p></article>',
+    '資源内訳':'<div class="mini-menu">メニュー　›　資源</div><article><strong>資源内訳</strong><p>木材　24　　石材　8</p></article>'
+  };
+  return content[scene]||'';
+}
+function reviewParts(kind,i){
+  if(kind==='function')return [''];
+  return reviewScenes[checkItems.design[i].split(' · ')[0]]||['menu'];
+}
+function reviewKey(kind,i,target){
+  return kind+'-'+i+(target?'/'+target:'');
+}
+function reviewRecord(key,build=state.loaded){
+  let v=build;
+  const entries=state.history[key]||[];
+  while(v){
+    const entry=entries.findLast(r=>r.version===v);
+    if(entry)return entry;
+    v=state.parents.get(v);
+  }
+  return null;
+}
+function reviewSummary(kind,i){
+  const records=reviewParts(kind,i).map(id=>reviewRecord(reviewKey(kind,i,id)));
+  if(records.every(r=>r?.result==='合格'))return '確認済み';
+  return records.find(r=>r&&r.result!=='合格')?.result||'未確認';
+}
+function allReviewed(){
+  return ['function','design'].every(kind=>checkItems[kind].every((_,i)=>reviewSummary(kind,i)==='確認済み')) &&
+    checkItems.function.every((_,i)=>reviewRecord(reviewKey('function',i,''))?.regression==='合格');
+}
+function renderChecks(){
+  const kinds=[['function','機能単体テスト'],['design','デザイン確認']];
+  const counts=k=>checkItems[k].filter((_,i)=>reviewSummary(k,i)==='確認済み').length;
+  const views=kinds.map(([k,label])=>'<button class="check-view" data-action="check-'+k+'" aria-pressed="'+(state.checkKind===k)+'">'+label+' <span>'+counts(k)+' / '+checkItems[k].length+'</span></button>').join('');
+  const list=checkItems[state.checkKind].map((name,i)=>{
+    const status=reviewSummary(state.checkKind,i);
+    return '<li><strong>'+name+'</strong><div class="queue-status"><span class="badge '+(status==='確認済み'?'ready':'')+'">'+status+'</span>'+button('開く','check-open-'+i,'more-btn')+'</div></li>';
+  }).join('');
+  $('#side-content').innerHTML='<div class="check-views">'+views+'</div>'+(allReviewed()?'<div class="play-prompt"><p>必要な確認が完了しました。</p>'+button('通しプレイへ','through-play','primary')+'</div>':'')+'<ul class="requests">'+list+'</ul>';
+}
+function reviewHistory(key){
+  const record=reviewRecord(key);
+  const label=!record?'未確認':record.result==='合格'&&record.version!==state.loaded?'合格引継ぎ':record.result;
+  const lines=['<p class="review-meta">'+version(state.loaded)+' · '+label+'</p>'];
+  const history=state.history[key]||[];
+  if(record)lines.push('<p class="helper">本人確認 '+(record.source==='本人'?version(record.version)+' · '+record.result:'再確認が必要')+' ／ AI回帰（模擬） '+(record.regression||'未確認')+'</p>');
+  if(history.length)lines.push('<details><summary>確認履歴</summary>'+history.slice().reverse().map(r=>'<p>'+version(r.version)+' · '+r.source+' · '+r.result+(r.regression?' ／ AI回帰（模擬） '+r.regression:'')+'</p>').join('')+'</details>');
+  return lines.join('');
+}
+function recordReview(kind,i,id,result){
+  const key=reviewKey(kind,i,id);
+  (state.history[key]??=[]).push({version:state.loaded,source:'本人',result,regression:null});
+  if(kind==='function'&&result==='合格')simulateRegression(state.history[key].at(-1));
+  renderChecks();saveProgress();
+}
+function simulateRegression(record){
+  record.regression='確認中';
+  setTimeout(()=>{
+    record.regression='合格';
+    if(state.tab==='checks')renderChecks();
+    saveProgress();
+  },450);
+}
+function openCheck(i){
+  if(state.checkKind==='design'){designReview(i,0);return;}
+  const name=checkItems.function[i];
+  showDialog(name,reviewHistory(reviewKey('function',i,'')),[['試遊を開始',()=>runTest(i),'primary']]);
+}
+function runTest(i){
+  const name=checkItems.function[i];
+  showDialog(name,'<p>'+name+' · 試遊デモ</p>',[[name,()=>{
+    showDialog(name+' · テスト終了','<p>終了地点に到達しました。</p>'+reviewHistory(reviewKey('function',i,'')),[
+      ['再試遊',()=>runTest(i)],['合格・次へ',()=>{
+        recordReview('function',i,'','合格');
+        if(i+1<checkItems.function.length)openCheck(i+1);else modal().close();
+      },'primary']]);
+    $('#dialog-buttons button').hidden=true;
   },'primary']]);
+}
+function designReview(i,part){
+  const name=checkItems.design[i], [scene,orient]=name.split(' · ');
+  const direction=orient==='横画面'?'landscape':'portrait';
+  const ids=reviewParts('design',i),id=ids[part];
+  const preview='<div class="design-preview '+direction+'"><img alt="'+escape(name)+'" src="'+assets[direction]+'"><div class="scene-sample">'+sceneContent(scene)+'</div><i style="'+rectStyle(targets[id][direction])+'"></i></div>';
+  const key=reviewKey('design',i,id);
+  function jump(delta){
+    let j=i,k=part+delta;
+    if(k===ids.length){j++;k=0;}
+    if(k<0){j--;if(j>=0)k=reviewParts('design',j).length-1;}
+    if(j<0||j===checkItems.design.length){modal().close();return;}
+    designReview(j,k);
+  }
+  const actions=[];
+  if(i||part)actions.push(['前へ',()=>jump(-1)]);
+  actions.push(['次へ',()=>jump(1)],['要修正・再指摘',()=>{
+    recordReview('design',i,id,'要修正');
+    if(draftReady())state.drafts.unshift({id:state.nextDraft++,form:clone(state.form),orientation:state.orientation,scene:state.scene});
+    state.form=fresh();state.scene=scene;state.orientation=direction;state.development=true;setSelection([id]);
+    modal().close();selectTab('compose');$('#note').focus();
+  }],['OK・次へ',()=>{recordReview('design',i,id,'合格');jump(1);},'primary']);
+  showDialog(name,preview+'<p><strong>確認対象　'+targets[id].name+'</strong>　'+(part+1)+' / '+ids.length+'</p>'+reviewHistory(key),actions);
+}
+function markAffected(row){
+  const ids=selectedIds(row.form);
+  for(const kind of ['function','design']){
+    checkItems[kind].forEach((_,i)=>reviewParts(kind,i).forEach(id=>{
+      const key=reviewKey(kind,i,id);
+      if(!state.history[key]?.length)return;
+      if(kind==='design'&&ids.length&&!ids.includes(id))return;
+      const onlyAppearance=ids.length&&!row.form.body&&!row.form.rect&&Object.values(row.form.edits?.[row.orientation]||{}).length&&Object.values(row.form.edits[row.orientation]).every(fields=>Object.keys(fields).every(k=>['color','opacity'].includes(k)));
+      if(kind==='function'&&onlyAppearance)return;
+      (state.history[key]??=[]).push({version:row.version,source:'変更影響（模擬）',result:'再確認',regression:null});
+    }));
+  }
 }
 
 function showReceipt(id) {
@@ -441,8 +810,10 @@ function showReceipt(id) {
     (row.form.body?'<p class="note-body">'+escape(row.form.body)+'</p>':'')+
     (row.form.target||row.form.rect?'<p>'+escape(selectionLabel(row.form))+'</p>':'')+
     (links?'<ul class="files">'+links+'</ul>':'')+
-    (row.updates.length?'<h3 style="margin:0">追加指示</h3>'+row.updates.map(form=>'<p class="note-body">'+escape(form.body)+'</p>'+(form.target||form.rect?'<p>'+escape(selectionLabel(form))+'</p>':'')+filesList(form.files,false)).join(''):'');
+    '';
   const actions=[];
+  if(row.state==='checking'||row.state==='waiting')actions.push(['取消を依頼',()=>askCancel(row)]);
+  if(row.state==='attention'||row.state==='unknown')actions.push(['状態を再確認',()=>resolveStatus(row)]);
   if(row.state==='ready')actions.push(['版の詳細・切戻し',releaseInfo]);
   if(row.state==='running'){
     actions.push(['この依頼を停止',()=>{
@@ -462,14 +833,14 @@ function showReceipt(id) {
   }]);
   if(['running','ready','stopped'].includes(row.state)){
     actions.push([row.state==='running'?'追加指示を書く':'再指摘を書く',()=>{
-      if(draftReady())state.drafts.unshift({id:state.nextDraft++,form:clone(state.form)});
+      if(draftReady())state.drafts.unshift({id:state.nextDraft++,form:clone(state.form),scene:state.scene,orientation:state.orientation});
       state.form={...fresh(),related:id};
       modal().close();
       selectTab('compose');
       $('#note').focus();
     },'primary']);
   }
-  showDialog(row.title,block,actions);
+  showDialog(row.title,block+receiptInfo(row),actions);
 }
 
 function releaseInfo() {
@@ -488,30 +859,20 @@ function releaseInfo() {
 }
 
 function handle(action) {
+  if(handleWorkspaceAction(action))return;
   if(action in orientations){
     if(state.orientation!==action)state.form.rect=null;
     state.orientation=action;
-    renderPanel();
+    syncFields();renderPanel();
   }else if(action==='development'){
     state.development=!state.development;
     if(state.development)selectTab('compose');
     else renderPanel();
   }else if(action==='clear-target'){
-    state.form.target=null;
-    state.form.fields=fresh().fields;
+    setSelection([]);
     renderPanel();
   }else if(action.startsWith('target-')){
-    if(!state.development)return;
-    const id=action.slice(7);
-    if(state.form.target!==id){
-      const [x,y,w,h]=targets[id][state.orientation];
-      const image=$('#game-image');
-      const width=image.naturalWidth||(state.orientation==='portrait'?372:756);
-      const height=image.naturalHeight||(state.orientation==='portrait'?808:349);
-      state.form.fields={x:Math.round(x*width/100),y:Math.round(y*height/100),width:Math.round(w*width/100),height:Math.round(h*height/100),opacity:1};
-    }
-    state.form.target=id;
-    renderPanel();
+    if(state.development)chooseTarget(action.slice(7),false);
   }else if(action==='clear-range'||action==='sample-range'){
     state.form.rect=action==='sample-range'?[20,25,55,38]:null;
     state.form.rangeOrientation=state.orientation;
@@ -555,8 +916,21 @@ $('#game-overlay').addEventListener('pointerdown',event=>{
   if(!layer||event.button!==0||drag)return;
   event.preventDefault();
   drag={pointer:event.pointerId,layer,point:ratioPoint(event,layer),x:event.clientX,y:event.clientY,
-    action:event.target.closest('.game-target')?.dataset.action,moved:false};
+    action:event.target.closest('.game-target')?.dataset.action,moved:false,
+    additive:event.ctrlKey||event.metaKey, tool:event.target.closest('[data-transform]')?.dataset.transform};
   layer.setPointerCapture(event.pointerId);
+});
+$('#game-overlay').addEventListener('keydown',event=>{
+  const tool=event.target.dataset.transform;
+  const keyMap={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[1,-1],ArrowDown:[1,1]};
+  if(!tool||!keyMap[event.key])return;
+  event.preventDefault();
+  const [axis,delta]=keyMap[event.key],key=(tool==='move'?['x','y']:['width','height'])[axis];
+  for(const id of selectedIds().filter(visibleObject)){
+    const value=fieldValue(id,key)+delta;
+    storeField(id,key,tool==='size'?Math.max(1,value):value);
+  }
+  syncFields();renderPanel();document.querySelector('[data-transform="'+tool+'"]')?.focus();saveProgress();
 });
 function dragMoved(event){
   return drag.moved || Math.hypot(event.clientX-drag.x,event.clientY-drag.y)>=5;
@@ -564,6 +938,7 @@ function dragMoved(event){
 $('#game-overlay').addEventListener('pointermove',event=>{
   if(!drag||drag.pointer!==event.pointerId||!dragMoved(event))return;
   drag.moved=true;
+  if(drag.tool){transformDrag(event,false);return;}
   const box=drag.layer.querySelector('.range-box');
   box.hidden=false;
   box.style.cssText=rectStyle(boxBetween(drag.point,ratioPoint(event,drag.layer)));
@@ -571,7 +946,11 @@ $('#game-overlay').addEventListener('pointermove',event=>{
 $('#game-overlay').addEventListener('pointerup',event=>{
   if(!drag||drag.pointer!==event.pointerId)return;
   const moved=dragMoved(event);
-  const {action,point,layer}=drag;
+  if(drag.tool){
+    if(moved)transformDrag(event,true);
+    drag=null;renderPanel();saveProgress();return;
+  }
+  const {action,point,layer,additive}=drag;
   drag=null;
   if(moved){
     const rect=boxBetween(point,ratioPoint(event,layer));
@@ -580,7 +959,7 @@ $('#game-overlay').addEventListener('pointerup',event=>{
       state.form.rangeOrientation=state.orientation;
     }
     renderPanel();
-  }else if(action)handle(action);
+  }else if(action)chooseTarget(action.slice(7),additive);
   saveProgress();
 });
 $('#game-overlay').addEventListener('lostpointercapture',event=>{
@@ -595,10 +974,12 @@ document.addEventListener('click',event=>{
   if(control.classList.contains('game-target') && event.detail>0)return;
   if(control.dataset.step){
     const input=control.parentElement.querySelector('input');
+    if(input.value==='')input.value=String(fieldValue(selectedIds()[0],input.dataset.field));
     if(control.dataset.step==='up')input.stepUp();
     else input.stepDown();
     input.dispatchEvent(new Event('input',{bubbles:true}));
   }
+  if(event.target.closest('#receipt-count')){state.queueView='sent';selectTab('queue');saveProgress();return;}
   if(control.dataset.tab)selectTab(state.tab===control.dataset.tab?'compose':control.dataset.tab);
   if(control.dataset.action)handle(control.dataset.action);
   saveProgress();
@@ -611,8 +992,8 @@ document.addEventListener('input',event=>{
   if(event.target.dataset.field){
     const input=event.target;
     const key=input.dataset.field;
-    const value=Number(input.value);
-    state.form.fields[key]=key==='opacity'?Math.min(100,Math.max(0,value))/100:value;
+    writeField(key,input.value);
+    if(state.development && !drag)renderGame();
   }
 });
 document.addEventListener('change',event=>{
@@ -755,12 +1136,14 @@ async function startDemo(){
       Object.assign(state,saved,{parents:new Map(saved.parents),checks:new Set(saved.checks),loaded:saved.served});
       for(const row of state.receipts){
         if(row.state==='checking')confirmReceipt(row);
+        if(row.state==='cancelling')finishCancel(row);
         if(row.state==='running' && row.dueAt!=null)row.remainingMs=Math.max(0,row.dueAt-Date.now());
       }
     }
   }catch{
     say('このブラウザではデモの状態を復元できなかった');
   }
+  initializeWorkspace();
   processQueue();
   renderPanel();
 }
