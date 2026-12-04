@@ -15,7 +15,7 @@ html,body{height:100%;overflow:hidden}
 .sidebar,.stage,.developer{min-width:0;min-height:0}
 .sidebar{display:flex;flex-direction:column;background:#1a191f;border-right:1px solid var(--line);overflow:hidden}
 .site{padding:16px;border-bottom:1px solid var(--line)}.brand,.header-info,.stage-name,.stage-controls,.orient,.footer-buttons,.queue-status,.switch-row{display:flex;gap:8px;align-items:center}.brand img{width:36px;height:36px}.brand strong{font-size:20px;white-space:nowrap}.brand span,.build,.stage-footer,.helper,.context-note,.card-list small,.requests small{color:var(--muted);font-size:12px}.brand span{font-weight:600}.header-info{margin-top:10px;flex-wrap:wrap;justify-content:space-between}.build code{margin-left:6px;color:var(--text)}
-.tabs{display:grid;gap:4px;padding:10px}.tab{display:flex;align-items:center;justify-content:space-between;text-align:left;border-color:transparent;background:transparent;padding:9px 12px}.tab.active,.mode.on,.orient .on,.check-view[aria-pressed=true]{background:var(--active);color:var(--accent);border-color:#736080}.count,.pill,.badge{display:inline-flex;align-items:center;gap:5px;border-radius:5px;padding:2px 7px;background:#35343e;font-size:11px;white-space:nowrap}.count{color:var(--muted)}.pill,.badge.ready{background:#263b32;color:var(--green)}.pill.paused,.badge.stopped{background:#443825;color:#f2d393}.badge.running{background:var(--active);color:var(--accent)}
+.tabs{display:grid;gap:4px;padding:10px}.tab{display:flex;align-items:center;justify-content:space-between;text-align:left;border-color:transparent;background:transparent;padding:9px 12px}.tab.active,.orient .on,.check-view[aria-pressed=true]{background:var(--active);color:var(--accent);border-color:#736080}.count,.pill,.badge{display:inline-flex;align-items:center;gap:5px;border-radius:5px;padding:2px 7px;background:#35343e;font-size:11px;white-space:nowrap}.count{color:var(--muted)}.pill,.badge.ready{background:#263b32;color:var(--green)}.pill.paused,.badge.stopped{background:#443825;color:#f2d393}.badge.running{background:var(--active);color:var(--accent)}
 .side-content{overflow:auto;min-height:0;padding:12px;border-top:1px solid var(--line);display:grid;align-content:start;gap:12px}.section-title,.stage-name h2{font-size:16px}.check-views,.requests,.card-list{display:grid;gap:7px;margin:0;padding:0;list-style:none}.check-view,.request-status,.card-list li,.requests li,.scene,.target-row{display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap}.requests li,.card-list li,.scene,.context-note,.note-body{border-radius:6px;background:var(--well);padding:10px;border:1px solid var(--line);overflow-wrap:anywhere}.requests strong,.requests small,.card-list small,.label{display:block}.requests strong,.card-list,.check-view{font-size:13px}.queue-status{flex-wrap:wrap}.side-content button,.flat{font-size:12px}.request-status{align-items:flex-start}.side-content .label{color:var(--muted);margin:4px 0}.dot{width:7px;height:7px;background:#85c697;border-radius:50%;display:inline-block}
 .stage{position:relative;display:grid;background:var(--bg)}
 .sidebar-divider{position:absolute;z-index:2;left:-5px;inset-block:0;width:10px;cursor:col-resize;touch-action:none}
@@ -31,7 +31,13 @@ html,body{height:100%;overflow:hidden}
 .panel-top{padding:14px 20px}.panel-top{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line)}.panel-top h1{font-size:20px;white-space:nowrap}
 .content{padding:14px 20px 0;display:grid;gap:12px;min-width:0}
 .details-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 20px}
-.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--well);padding:4px;border-radius:8px}.mode{border-color:transparent;background:transparent}
+.selection-panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
+.selection-panels section{min-width:0}
+.selection-panels h3{font-size:13px}
+.selection-panels .target-row{align-items:center}
+.selection-panels .helper{padding:8px 12px}
+.selection-panels .prop{grid-template-columns:minmax(45px,64px) minmax(0,96px)}
+.selection-panels .flat{white-space:nowrap}
 .editor{display:block;width:100%;height:clamp(76px,19dvh,168px);min-height:0;resize:none;padding:12px;color:var(--text);background:var(--well);border:1px solid var(--line);border-radius:7px;outline:none}.editor::placeholder{color:var(--muted)}.editor:focus-visible{border-color:#97959e}.editor:focus:not(:focus-visible){outline:none}
 .attach{display:flex;align-items:center;gap:10px;padding:10px;border:1px dashed #5d5b67;border-radius:7px;color:var(--muted);font-size:12px}.attach.drag-over{background:var(--active)}.files{display:flex;gap:6px;flex-wrap:wrap;list-style:none;margin:6px 0 0;padding:0}.files li{display:flex;align-items:center;gap:5px;padding:3px 7px;background:var(--well);border-radius:5px;font-size:12px}.files span{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.files button,.flat{background:transparent;color:var(--accent);border:0}
 .object-card,.range-preview{border:1px solid var(--line);border-radius:7px;overflow:hidden}.inspector-title,.target-row{padding:9px 12px;background:#292830;font-size:13px}.props{display:grid}.prop{display:grid;grid-template-columns:minmax(75px,35%) minmax(0,1fr);align-items:center;gap:8px;padding:6px 12px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}.prop input{width:100%;padding:3px 7px;border:1px solid var(--line);background:var(--well);border-radius:4px}.range-preview canvas{display:block;max-width:100%;max-height:230px;margin:10px auto;object-fit:contain}.panel-footer{padding:4px 20px;border-top:1px solid var(--line)}.footer-buttons,.dialog-actions{display:flex;justify-content:flex-end;gap:8px}.primary,.primary:hover:enabled{background:#c8adee;color:#211a2b;border-color:#b798df}.status-bar{font-size:11px;overflow-wrap:anywhere;color:var(--accent)}.status-bar:not(:empty){padding:3px 12px}
@@ -44,7 +50,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
  .site{padding:5px 8px;border:0}.header-info{display:none}.brand{gap:5px}.brand strong{font-size:16px}.brand img{width:25px;height:25px}.brand span{font-size:10px}
  .tabs{display:flex;justify-content:flex-end;padding:4px;gap:2px}.tab{padding:6px;font-size:13px;gap:4px}.side-content{position:absolute;inset:100% 0 auto auto;width:min(340px,100vw);max-height:55dvh;background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 20px #0008}
  .developer{border:0;border-top:1px solid var(--line)}.panel-top{padding:7px 9px}.panel-footer{padding-inline:9px}.content{padding:7px 9px 0;gap:5px}.details-scroll{padding:5px 9px}.panel-top h1{font-size:15px}
- .stage-state,.stage-controls button{font-size:10px}.stage-controls{gap:3px}.editor{height:clamp(42px,8dvh,88px);padding:6px;font-size:16px}.attach,.prop,.target-row{padding:4px 7px}.mode,.attach button,.footer-buttons button{font-size:12px;padding:4px 7px}.modes{padding:2px}.range-preview canvas{max-height:160px}
+ .stage-state,.stage-controls button{font-size:10px}.stage-controls{gap:3px}.editor{height:clamp(42px,8dvh,88px);padding:6px;font-size:16px}.attach,.prop,.target-row{padding:4px 7px}.attach button,.footer-buttons button{font-size:12px;padding:4px 7px}.range-preview canvas{max-height:160px}
 }
 @media(max-height:560px) and (min-width:701px){.editor{height:50px}.content{gap:6px}.panel-top,.details-scroll{padding-top:5px;padding-bottom:5px}.attach{padding-top:4px;padding-bottom:4px}}
 </style>
@@ -74,7 +80,9 @@ const $ = selector => document.querySelector(selector);
 const escape = value => String(value).replace(/[&<>"']/g, char => ({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
 })[char]);
-const modeNames = {general:'全般', object:'Object選択', range:'範囲指定'};
+function selectionLabel(form){
+  return [targets[form.target]?.name,form.rect?'範囲指定':''].filter(Boolean).join(' ＋ ') || '全般';
+}
 const orientations = {portrait:'縦画面', landscape:'横画面'};
 const statusNames = {checking:'未着手', waiting:'未着手', running:'改修中', stopped:'改修中', ready:'実装済み'};
 const targets = {
@@ -90,7 +98,7 @@ const checkItems = {
     '民家の撤去確認 · 横画面','資源内訳 · 縦画面','資源内訳 · 横画面'
   ]
 };
-const fresh = () => ({body:'', mode:'general', target:null, rect:null, files:[], related:null, fields:{x:14,y:14,width:40,height:42,opacity:1}});
+const fresh = () => ({body:'', target:null, rect:null, files:[], related:null, fields:{x:14,y:14,width:40,height:42,opacity:1}});
 const setInitialDraft = () => ({...fresh(),body:'資源の内訳で、所持数と増減を見分けやすくしたい。'});
 const state = {
   tab:'compose', orientation:'portrait', development:false, scene:'町の俯瞰', form:fresh(),
@@ -108,7 +116,7 @@ const heading = label => '<h2 class="section-title">'+label+'</h2>';
 const version = number => 'デモ版 '+number;
 const receiptLabel = id => 'D-'+String(id).padStart(3,'0');
 const clone = value => structuredClone(value);
-const titleOf = form => form.body.split('\n')[0].slice(0,42) || (form.target ? targets[form.target].name+'を調整する' : '画面の範囲を調整する');
+const titleOf = form => form.body.split('\n')[0].slice(0,42) || (form.target ? targets[form.target].name+'を調整する' : form.rect?'画面の範囲を調整する':'添付画像の改修依頼');
 const modal = () => $('#dialog');
 const rectStyle = rect => 'left:'+rect[0]+'%;top:'+rect[1]+'%;width:'+rect[2]+'%;height:'+rect[3]+'%';
 
@@ -142,14 +150,10 @@ function renderGame() {
     control.setAttribute('aria-pressed',String(state.orientation===key));
   }
   const overlay=$('#game-overlay');
+  drag=null;
   if(!state.development) {overlay.replaceChildren();return;}
-  if(state.form.mode==='object'){
-    overlay.innerHTML=Object.entries(targets).map(([id,target])=>'<button type="button" class="game-target" aria-label="'+target.name+'" title="'+target.name+'" data-action="target-'+id+'" aria-pressed="'+(state.form.target===id)+'" style="'+rectStyle(target[state.orientation])+'"></button>').join('');
-  }else if(state.form.mode==='range'){
-    overlay.innerHTML='<div class="range-layer" aria-label="試遊画面の範囲をドラッグで選ぶ">'+(state.form.rect?'<span class="range-box" style="'+rectStyle(state.form.rect)+'"></span>':'')+'</div>';
-  }else{
-    overlay.replaceChildren();
-  }
+  const buttons=Object.entries(targets).map(([id,target])=>'<button type="button" class="game-target" aria-label="'+target.name+'" title="'+target.name+'" data-action="target-'+id+'" aria-pressed="'+(state.form.target===id)+'" style="'+rectStyle(target[state.orientation])+'"></button>').join('');
+  overlay.innerHTML='<div class="range-layer">'+buttons+'<span class="range-box" '+(state.form.rect?'style="'+rectStyle(state.form.rect)+'"':'hidden')+'></span></div>';
 }
 
 function renderTabs() {
@@ -191,23 +195,17 @@ function renderCompose() {
   const ready=state.development;
   const target=f.target&&targets[f.target];
   const fields={x:'X',y:'Y',width:'幅',height:'高さ',opacity:'不透明度'};
-  let picker='';
-  if(f.mode==='object'&&target){
-    picker='<section class="object-card"><h3 class="inspector-title">'+escape(target.name)+'：設定値</h3><div class="props">'+
-      Object.entries(fields).map(([key,label])=>'<label class="prop"><span>'+label+'</span><input type="number" data-field="'+key+'" value="'+Number(f.fields[key])+'" step="'+(key==='opacity'?'0.1':'1')+'"'+(key==='opacity'?' min="0" max="1"':'')+'></label>').join('')+'</div></section>';
-  }else if(f.mode==='range'&&f.rect){
-    picker='<div class="range-preview"><div class="target-row"><span>選択範囲</span>'+button('範囲を解除','clear-range','flat')+'</div><canvas id="crop-preview" role="img" aria-label="選択した範囲の切り抜き"></canvas></div>';
-  }else if(f.mode!=='general'){
-    const hint=ready?(f.mode==='object'?'試遊画面でオブジェクトを選択':'試遊画面をドラッグして範囲を指定'):'「開発モードへ」で試遊画面から選択できます';
-    picker='<div class="target-row">'+hint+(ready&&f.mode==='range'?button('中央を選ぶ','sample-range','flat'):'')+'</div>';
-  }
+  const props=target?'<div class="props">'+Object.entries(fields).map(([key,label])=>'<label class="prop"><span>'+label+'</span><input type="number" data-field="'+key+'" value="'+Number(f.fields[key])+'" step="'+(key==='opacity'?'0.1':'1')+'"'+(key==='opacity'?' min="0" max="1"':'')+'></label>').join('')+'</div>':'';
+  const objectCard='<section class="object-card" aria-label="Object選択"><div class="target-row"><h3>'+(target?escape(target.name)+'：設定値':'Object選択')+'</h3>'+(target?button('選択を解除','clear-target','flat'):'')+'</div>'+
+    (target?props:'<p class="helper">'+(ready?'試遊画面のObjectをタップまたはクリック':'開発モードでObjectを選択')+'</p>')+'</section>';
+  const rangeCard='<section class="range-preview" aria-label="範囲指定"><div class="target-row"><h3>範囲指定</h3>'+(f.rect?button('選択を解除','clear-range','flat'):'')+'</div>'+
+    (f.rect?'<canvas id="crop-preview" role="img" aria-label="選択した範囲の切り抜き"></canvas>':'<p class="helper">'+(ready?'試遊画面をドラッグ '+button('中央を選ぶ','sample-range','flat'):'開発モードで範囲を選択')+'</p>')+'</section>';
   $('#content').innerHTML=(relationship?'<div class="scene"><b>'+receiptLabel(relationship.id)+' への'+(relationship.state==='running'?'追加指示':'再指摘')+'</b>'+button('関連を解除','unlink','flat')+'</div>':'')+
-    '<div class="modes">'+Object.entries(modeNames).map(([key,label])=>'<button type="button" class="mode '+(f.mode===key?'on':'')+'" data-action="mode-'+key+'" aria-pressed="'+(f.mode===key)+'">'+label+'</button>').join('')+'</div>'+
     '<textarea id="note" aria-label="改修内容自由入力" class="editor" maxlength="1000" placeholder="改修内容自由入力">'+escape(f.body)+'</textarea>'+
     '<div><div class="attach" id="drop-area">'+button('＋ 画像を追加','attach')+'<input id="file-picker" type="file" hidden multiple accept="image/png,image/jpeg,image/webp,image/gif"><span>またはD&amp;D</span></div></div>';
-  $('#details-scroll').innerHTML=filesList(f.files,true)+picker;
+  $('#details-scroll').innerHTML=filesList(f.files,true)+'<div class="selection-panels">'+objectCard+rangeCard+'</div>';
   $('#actions').innerHTML='<div class="footer-buttons">'+button('下書きに保存','save-draft')+button('Codexに送信','send','primary')+'</div>';
-  if(f.mode==='range'&&f.rect)drawCrop($('#crop-preview'),f.rect,state.orientation);
+  if(f.rect)drawCrop($('#crop-preview'),f.rect,state.orientation);
   $('#file-picker').onchange=event=>attach([...event.target.files]);
   updateSend();
 }
@@ -231,7 +229,7 @@ function renderQueue() {
 
 function renderDrafts() {
   $('#side-content').innerHTML=heading('未送信の下書き')+
-    (state.drafts.length?'<ul class="card-list">'+state.drafts.map(draft=>'<li><div><strong>'+escape(titleOf(draft.form))+'</strong><small>'+modeNames[draft.form.mode]+' · 添付 '+draft.form.files.length+' 件</small></div>'+button('開く','draft-'+draft.id)+'</li>').join('')+'</ul>':'<p class="context-note">保存した下書きはここに表示される。</p>');
+    (state.drafts.length?'<ul class="card-list">'+state.drafts.map(draft=>'<li><div><strong>'+escape(titleOf(draft.form))+'</strong><small>'+escape(selectionLabel(draft.form))+' · 添付 '+draft.form.files.length+' 件</small></div>'+button('開く','draft-'+draft.id)+'</li>').join('')+'</ul>':'<p class="context-note">保存した下書きはここに表示される。</p>');
 }
 
 function renderPanel() {
@@ -243,10 +241,7 @@ function renderPanel() {
 }
 
 function submitReady() {
-  const f=state.form;
-  if(fileRead)return false;
-  if(!f.body.trim()&&!f.target&&!f.rect&&!f.files.length)return false;
-  return f.mode==='general'||(f.mode==='object'?Boolean(f.target):Boolean(f.rect));
+  return !fileRead && Boolean(draftReady());
 }
 
 function updateSend() {
@@ -425,9 +420,10 @@ function showReceipt(id) {
   modal().dataset.receipt=String(id);
   const links=row.form.files.map(file=>'<li><img src="'+file.data+'" alt="'+escape(file.name)+'" style="width:44px;height:36px;object-fit:cover;border-radius:3px"><span>'+escape(file.name)+'</span></li>').join('');
   const block='<p>'+receiptLabel(id)+' · '+statusNames[row.state]+(row.state==='stopped'?'（個別停止中）':'')+(row.version?' · '+version(row.version):'')+'</p>'+
-    '<p class="note-body">'+escape(row.form.body||modeNames[row.form.mode])+'</p>'+
+    (row.form.body?'<p class="note-body">'+escape(row.form.body)+'</p>':'')+
+    (row.form.target||row.form.rect?'<p>'+escape(selectionLabel(row.form))+'</p>':'')+
     (links?'<ul class="files">'+links+'</ul>':'')+
-    (row.updates.length?'<h3 style="margin:0">追加指示</h3>'+row.updates.map(form=>'<p class="note-body">'+escape(form.body)+'</p>'+filesList(form.files,false)).join(''):'');
+    (row.updates.length?'<h3 style="margin:0">追加指示</h3>'+row.updates.map(form=>'<p class="note-body">'+escape(form.body)+'</p>'+(form.target||form.rect?'<p>'+escape(selectionLabel(form))+'</p>':'')+filesList(form.files,false)).join(''):'');
   const actions=[];
   if(row.state==='ready')actions.push(['版の詳細・切戻し',releaseInfo]);
   if(row.state==='running'){
@@ -482,9 +478,9 @@ function handle(action) {
     state.development=!state.development;
     if(state.development)selectTab('compose');
     else renderPanel();
-  }else if(action.startsWith('mode-')){
-    state.form.mode=action.slice(5);
-    clearProblem();
+  }else if(action==='clear-target'){
+    state.form.target=null;
+    state.form.fields=fresh().fields;
     renderPanel();
   }else if(action.startsWith('target-')){
     if(!state.development)return;
@@ -538,27 +534,47 @@ function boxBetween(a,b) {
 }
 $('#game-overlay').addEventListener('pointerdown',event=>{
   const layer=event.target.closest('.range-layer');
-  if(!layer||event.button!==0)return;
-  drag={pointer:event.pointerId,layer,point:ratioPoint(event,layer)};
+  if(!layer||event.button!==0||drag)return;
+  event.preventDefault();
+  drag={pointer:event.pointerId,layer,point:ratioPoint(event,layer),x:event.clientX,y:event.clientY,
+    action:event.target.closest('.game-target')?.dataset.action,moved:false};
   layer.setPointerCapture(event.pointerId);
-  layer.innerHTML='<span class="range-box" style="'+rectStyle([...drag.point,0,0])+'"></span>';
 });
+function dragMoved(event){
+  return drag.moved || Math.hypot(event.clientX-drag.x,event.clientY-drag.y)>=5;
+}
 $('#game-overlay').addEventListener('pointermove',event=>{
-  if(!drag||drag.pointer!==event.pointerId)return;
-  drag.layer.firstElementChild.style.cssText=rectStyle(boxBetween(drag.point,ratioPoint(event,drag.layer)));
+  if(!drag||drag.pointer!==event.pointerId||!dragMoved(event))return;
+  drag.moved=true;
+  const box=drag.layer.querySelector('.range-box');
+  box.hidden=false;
+  box.style.cssText=rectStyle(boxBetween(drag.point,ratioPoint(event,drag.layer)));
 });
 $('#game-overlay').addEventListener('pointerup',event=>{
   if(!drag||drag.pointer!==event.pointerId)return;
-  const rect=boxBetween(drag.point,ratioPoint(event,drag.layer));
+  const moved=dragMoved(event);
+  const {action,point,layer}=drag;
   drag=null;
-  if(rect[2]>2&&rect[3]>2){state.form.rect=rect;state.form.rangeOrientation=state.orientation;}
-  renderPanel();
+  if(moved){
+    const rect=boxBetween(point,ratioPoint(event,layer));
+    if(rect[2]>0 && rect[3]>0){
+      state.form.rect=rect;
+      state.form.rangeOrientation=state.orientation;
+    }
+    renderPanel();
+  }else if(action)handle(action);
+  saveProgress();
 });
-$('#game-overlay').addEventListener('pointercancel',()=>{drag=null;renderGame();});
+$('#game-overlay').addEventListener('lostpointercapture',event=>{
+  if(drag?.pointer!==event.pointerId)return;
+  drag=null;
+  renderGame();
+});
 
 document.addEventListener('click',event=>{
   const control=event.target.closest('button');
   if(!control||control.disabled)return;
+  if(control.classList.contains('game-target') && event.detail>0)return;
   if(control.dataset.tab)selectTab(state.tab===control.dataset.tab?'compose':control.dataset.tab);
   if(control.dataset.action)handle(control.dataset.action);
   saveProgress();
