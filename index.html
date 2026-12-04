@@ -34,7 +34,7 @@ html,body{height:100%;overflow:hidden}
 .selection-panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
 .selection-panels section{min-width:0}
 .selection-panels h3{font-size:13px}
-.selection-panels .target-row{align-items:center}
+.selection-panels .target-row{height:44px;align-items:center;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-block:0}
 .selection-panels .flat{white-space:nowrap}
 .editor{display:block;width:100%;height:clamp(76px,19dvh,168px);min-height:0;resize:none;padding:12px;color:var(--text);background:var(--well);border:1px solid var(--line);border-radius:7px;outline:none}.editor::placeholder{color:var(--muted)}.editor:focus-visible{border-color:#97959e}.editor:focus:not(:focus-visible){outline:none}
 .attach{display:flex;align-items:center;gap:10px;padding:10px;border:1px dashed #5d5b67;border-radius:7px;color:var(--muted);font-size:12px}.attach.drag-over{background:var(--active)}.files{display:flex;gap:6px;flex-wrap:wrap;list-style:none;margin:6px 0 0;padding:0}.files li{display:flex;align-items:center;gap:5px;padding:3px 7px;background:var(--well);border-radius:5px;font-size:12px}.files span{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.files button,.flat{background:transparent;color:var(--accent);border:0}
@@ -117,12 +117,35 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
   .request-cards .badge{padding-inline:2px}
   .request-cards .more-btn{padding-inline:3px}
 }
+.unavailable{display:block;text-align:right;padding:4px 8px}
+dialog:has(.group-picker){width:min(700px,96vw)}
+.group-picker{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
+.group-picker section{display:flex;flex-direction:column;min-width:0;height:min(330px,42dvh);background:var(--well);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.group-picker h3{margin:0;padding:7px 10px;background:#292830;border-bottom:1px solid var(--line)}
+.group-list,.group-members{overflow:auto;min-height:0;overscroll-behavior:contain}
+.group-list button{display:block;width:100%;border:0;border-radius:0;background:transparent;text-align:left;overflow-wrap:anywhere}
+.group-list button[aria-pressed=true]{box-shadow:inset 3px 0 var(--accent);color:var(--accent);background:var(--active)}
+.group-list button:focus-visible{outline-offset:-3px}
+.object-option{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:center;min-height:54px;padding:5px 8px;border-bottom:1px solid var(--line);font-size:13px;cursor:pointer}
+.object-option input{margin:0}
+.object-preview{display:flex;align-items:center;justify-content:center;height:42px;min-width:0;background:#282533;border-radius:4px;color:white;font-size:12px;overflow:hidden}
+.object-preview canvas{display:block;max-width:100%;max-height:100%;object-fit:contain}
+.removal-control{display:inline-block;border:1px solid #90859c;border-radius:4px;padding:1px 7px;background:#383440}
+.resource-totals{font-variant-numeric:tabular-nums}
+.group-members p{padding:8px;font-size:13px}
+.selection-tools{display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:540px){
+  dialog:has(.group-picker){padding:12px}
+  .group-picker{gap:6px;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr)}
+  .object-option{grid-template-columns:auto minmax(0,1fr);gap:3px 6px}
+  .object-preview{grid-column:2}
+}
 </style>
 <body>
 <main class="layout">
  <aside id="sidebar" class="sidebar" aria-label="試遊管理">
   <header class="site"><div class="brand"><img id="emblem" alt=""><strong>神箱</strong><span>Web試遊版</span></div><div class="header-info"><span class="build">読込版<code id="loaded-build"></code></span><span class="pill">UIデモ</span></div><div id="attention-flags" class="flags" aria-live="polite" hidden></div></header>
-  <nav class="tabs" aria-label="試遊管理"><button type="button" class="tab" data-tab="checks">機能テスト</button><button type="button" class="tab" data-tab="queue">依頼一覧 <span class="count" id="receipt-count" aria-label="改修完了数／送信数"></span></button></nav>
+  <nav class="tabs" aria-label="試遊管理"><button type="button" class="tab" data-tab="checks">機能テスト</button><button type="button" class="tab" data-tab="queue">依頼一覧</button></nav>
   <div class="side-content" id="side-content" hidden></div>
  </aside>
  <section class="stage" aria-label="試遊画面">
@@ -172,7 +195,7 @@ const state = {
   feedback:'', drafts:[{id:1,form:setInitialDraft()}], nextDraft:2, nextReceipt:2,
   paused:false, loaded:2, served:2, nextVersion:3, parents:new Map([[2,1]]),
   receipts:[{id:1,title:'資源内訳を読みやすくする',state:'ready',form:{...fresh(),body:'資源の内訳で、現在の所持数を上部にそろえる。'},scene:'資源内訳',orientation:'portrait',version:2,updates:[]}],
-  queueView:'sent',countIds:[], groups:[{id:'hud',name:'ゲーム画面',members:['menu','resources','center']}],
+  queueView:'sent',groups:[{id:'hud',name:'ゲーム画面',members:['menu','resources','center']}],
   groupSync:'同期済み', history:{}, review:null, checkKind:'function', checks:new Set()
 };
 let finishTimer = null;
@@ -232,10 +255,6 @@ function renderTabs() {
     tab.setAttribute('aria-expanded',String(active));
     tab.setAttribute('aria-controls','side-content');
   }
-  const counted=state.receipts.filter(r=>state.countIds.includes(r.id));
-  for(const r of state.receipts)for(const f of r.updates)if(state.countIds.includes(f.updateId))counted.push(r);
-  $('#receipt-count').textContent=counted.filter(r=>r.state==='ready').length+' / '+counted.length;
-  $('#receipt-count').title='改修完了数／送信数';
   const flags=state.receipts.filter(r=>['attention','unknown'].includes(r.state));
   $('#attention-flags').innerHTML=flags.map(r=>button(statusNames[r.state]+' · '+receiptLabel(r.id),'receipt-'+r.id,'flag')).join('');
   $('#attention-flags').hidden=!flags.length||state.tab==='queue';
@@ -343,37 +362,26 @@ function transformDrag(event,commit){
   if(commit)syncFields();
 }
 function propertyControl(key,ids){
+  if(['font','color'].includes(key)&&ids.some(id=>!textObjects.includes(id))){
+    return '<div class="prop"><span>'+fieldLabels[key]+'</span><span class="unavailable" aria-label="編集不可" title="編集不可">-</span></div>';
+  }
   const value=fieldValue(ids[0],key), mixed=ids.some(id=>fieldValue(id,key)!==value);
   const label='<label for="prop-'+key+'">'+fieldLabels[key]+'</label>';
-  if(key==='color')return '<div class="prop">'+label+'<span><input type="color" id="prop-color" data-field="color" value="'+escape(value)+'">'+(mixed?' 混在':'')+'</span></div>';
+  if(key==='color')return '<div class="prop">'+label+'<span><input type="color" id="prop-color" data-field="color" value="'+escape(value)+'">'+(mixed?' <span data-mixed>-</span>':'')+'</span></div>';
   const limit=key==='opacity'?'min="0" max="100"':key==='fade'?'min="0"':['width','height','font'].includes(key)?'min="1"':'';
-  return '<div class="prop">'+label+'<div class="number-box"><input id="prop-'+key+'" data-field="'+key+'" type="number" step="1" '+limit+' value="'+(mixed?'':value)+'" placeholder="混在"><button type="button" data-step="up" aria-label="'+fieldLabels[key]+'を1増やす">▲</button><button type="button" data-step="down" aria-label="'+fieldLabels[key]+'を1減らす">▼</button></div></div>';
+  return '<div class="prop">'+label+'<div class="number-box"><input id="prop-'+key+'" data-field="'+key+'" type="number" step="1" '+limit+' value="'+(mixed?'':value)+'" placeholder="'+(mixed?'-':'')+'"><button type="button" data-step="up" aria-label="'+fieldLabels[key]+'を1増やす">▲</button><button type="button" data-step="down" aria-label="'+fieldLabels[key]+'を1減らす">▼</button></div></div>';
 }
 function objectInspector(ready){
   const ids=selectedIds();
-  const keys=Object.keys(fieldLabels).filter(key=>!['font','color'].includes(key)||ids.every(id=>textObjects.includes(id)));
+  const keys=Object.keys(fieldLabels).filter(key=>!['font','color'].includes(key)||ids.some(id=>textObjects.includes(id)));
   const title=ids.length===1?targets[ids[0]].name+'：設定値':ids.length?ids.length+'件の共通設定':'Object選択';
   return '<section class="object-card" aria-label="Object選択"><div class="target-row object-header"><h3>'+title+'</h3>'+
-    (ready?button('対象一覧','object-list')+button('グループ管理','group-manager'):'')+
+    (ready?button('グループ選択','group-manager'):'')+
     (ids.length?button('選択を解除','clear-target','flat'):'')+'</div>'+
     (ids.length?'<div class="props">'+keys.map(k=>propertyControl(k,ids)).join('')+'</div>':'')+'</section>';
 }
-let objectFilter='*';
-function groupPicker(value,all){
-  return '<label>グループ <select id="group-picker">'+(all?'<option value="*">すべての対象</option>':'')+state.groups.map(g=>'<option value="'+escape(g.id)+'" '+(value===g.id?'selected':'')+'>'+escape(g.name)+'</option>').join('')+'</select></label>';
-}
 function objectChecks(ids,checked){
   return '<div class="object-list">'+ids.map(id=>'<label><input type="checkbox" data-object="'+id+'" '+(checked.includes(id)?'checked':'')+'><span>'+targets[id].name+'<small>'+ (targets[id].scene||'町の俯瞰')+'</small></span></label>').join('')+'</div>';
-}
-function openObjectList(){
-  const group=state.groups.find(g=>g.id===objectFilter);
-  const ids=group?group.members:Object.keys(targets);
-  showDialog('対象一覧',groupPicker(group?.id||'*',true)+objectChecks(ids,selectedIds()),[
-    ['表示中を全選択',()=>{setSelection([...selectedIds(),...ids]);renderPanel();openObjectList();}],
-    ['全解除',()=>{setSelection([]);renderPanel();openObjectList();}]
-  ]);
-  $('#group-picker').onchange=e=>{objectFilter=e.target.value;openObjectList();};
-  $('#dialog-body').querySelectorAll('[data-object]').forEach(el=>el.onchange=()=>{chooseTarget(el.dataset.object,true);saveProgress();});
 }
 let syncTimer;
 function syncGroups(){
@@ -385,21 +393,54 @@ function syncGroups(){
       localStorage.setItem('kamihako.demo.groups',JSON.stringify(state.groups));
       state.groupSync='同期済み';
     }catch{state.groupSync='同期失敗';}
-    const el=$('[data-group-sync]');
-    if(el&&modal().open)openGroups($('#group-picker')?.value);
+    renderGroupSync();
     saveProgress();
   },550);
 }
-function openGroups(id=state.groups[0]?.id){
-  const g=state.groups.find(x=>x.id===id);
+function renderGroupSync(){
+  const status=$('[data-group-sync]');
+  if(!status)return;
+  status.textContent='Drive同期（デモ） '+state.groupSync;
+  $('[data-sync-retry]').hidden=state.groupSync!=='同期失敗';
+}
+function previewObject(id){
+  return '<span class="object-preview" aria-hidden="true">'+(sceneObjectUI[id]||'<canvas data-preview="'+id+'"></canvas>')+'</span>';
+}
+function openGroups(id='*'){
+  const group=state.groups.find(g=>g.id===id);
+  const ids=group?group.members:Object.keys(targets);
+  const selected=selectedIds();
+  const groupButtons=[{id:'*',name:'全て'},...state.groups].map(g=>
+    '<button type="button" data-group="'+escape(g.id)+'" aria-pressed="'+(g.id===(group?.id||'*'))+'">'+escape(g.name)+'</button>').join('');
+  const rows=ids.map(key=>'<label class="object-option"><input type="checkbox" data-object="'+key+'" '+(selected.includes(key)?'checked':'')+'><span>'+escape(targets[key].name)+'</span>'+previewObject(key)+'</label>').join('');
   const actions=[['新規グループ',()=>editGroup()]];
-  if(g)actions.push(['グループ解除',()=>showDialog('グループを解除', '<p>'+escape(g.name)+' の所属を解除します。</p>',[['解除する',()=>{state.groups=state.groups.filter(x=>x.id!==g.id);syncGroups();openGroups();}]])],['編集',()=>editGroup(g),'primary']);
-  showDialog('グループ管理',(g?groupPicker(g.id,false)+'<ul class="member-list">'+g.members.map(k=>'<li>'+targets[k].name+' · '+(targets[k].scene||'町の俯瞰')+'</li>').join('')+'</ul>':'<p>グループはありません。</p>')+'<small data-group-sync>Drive同期（デモ） '+state.groupSync+'</small>',actions);
-  if(state.groupSync==='同期失敗'){
-    const retry=document.createElement('button');retry.textContent='同期を再試行';
-    retry.onclick=()=>{syncGroups();openGroups(id);};$('#dialog-buttons').append(retry);
+  actions.push(['編集',group&&(()=>editGroup(group))],['グループ解除',group&&(()=>showDialog('グループを解除','<p>'+escape(group.name)+' の所属を解除します。</p>',[['解除する',()=>{
+    state.groups=state.groups.filter(g=>g.id!==group.id);syncGroups();openGroups();
+  }]]))]);
+  showDialog('グループ選択','<div class="group-picker"><section><h3>グループ一覧</h3><div class="group-list">'+groupButtons+'</div></section>'+
+    '<section><h3>オブジェクト一覧</h3><div class="group-members">'+(rows||'<p>オブジェクトはありません。</p>')+'</div></section></div>'+
+    '<div class="selection-tools"><button type="button" data-select-all>表示中を全選択</button><button type="button" data-clear-all>全解除</button></div>'+
+    '<div><small data-group-sync role="status"></small> <button type="button" data-sync-retry hidden>同期を再試行</button></div>',actions);
+  renderGroupSync();
+  $('[data-sync-retry]').onclick=()=>{syncGroups();renderGroupSync();};
+  const body=$('#dialog-body');
+  body.querySelectorAll('[data-group]').forEach(el=>el.onclick=()=>{
+    const top=el.parentElement.scrollTop;
+    openGroups(el.dataset.group);
+    $('.group-list').scrollTop=top;
+    $('.group-list [aria-pressed=true]').focus({preventScroll:true});
+  });
+  const boxes=body.querySelectorAll('[data-object]');
+  boxes.forEach(el=>el.onchange=()=>{chooseTarget(el.dataset.object,true);saveProgress();});
+  function selectMany(next){
+    setSelection(next);renderPanel();saveProgress();
+    boxes.forEach(el=>el.checked=next.includes(el.dataset.object));
   }
-  if(g)$('#group-picker').onchange=e=>openGroups(e.target.value);
+  $('[data-select-all]').onclick=()=>selectMany([...selectedIds(),...ids]);
+  $('[data-clear-all]').onclick=()=>selectMany([]);
+  for(const canvas of body.querySelectorAll('canvas[data-preview]')){
+    drawCrop(canvas,targets[canvas.dataset.preview][state.orientation],state.orientation);
+  }
 }
 function editGroup(g){
   showDialog(g?'グループを編集':'新規グループ','<label>グループ名 <input type="text" maxlength="50" id="group-name" value="'+escape(g?.name||'')+'"></label>'+objectChecks(Object.keys(targets),g?.members||selectedIds()),[['保存',()=>{
@@ -456,10 +497,6 @@ function initializeWorkspace(){
     if(key.startsWith('function-')&&records.at(-1)?.regression==='確認中')simulateRegression(records.at(-1));
   }
   if(state.groupSync==='送信中')syncGroups();
-  state.countIds=state.receipts.filter(r=>!['ready','cancelled'].includes(r.state)).map(r=>r.id);
-  for(const row of state.receipts.filter(r=>state.countIds.includes(r.id))){
-    for(const f of row.updates)if(f.updateId)state.countIds.push(f.updateId);
-  }
   saveProgress();
 }
 function card(title,meta,badge,style,action){
@@ -521,8 +558,7 @@ function resolveStatus(row){
   renderPanel();showReceipt(row.id);processQueue();saveProgress();
 }
 function handleWorkspaceAction(action){
-  if(action==='object-list')openObjectList();
-  else if(action==='group-manager')openGroups();
+  if(action==='group-manager')openGroups();
   else if(action.startsWith('view-')){state.queueView=action.slice(5);renderQueue();}
   else if(action.startsWith('draft-info-'))showDraft(Number(action.slice(11)));
   else if(action==='through-play'){modal().close();state.development=false;state.scene='町の俯瞰';selectTab('compose');say('通しプレイを開始した');}
@@ -624,14 +660,13 @@ function send() {
   const related=state.receipts.find(row=>row.id===form.related);
   if(related?.state==='running'){
     form.updateId=receiptLabel(related.id)+'-'+(related.updates.length+1);
-    related.updates.push(form);state.countIds.push(form.updateId);
+    related.updates.push(form);
     state.form=fresh();
     selectTab('queue');
     say('追加指示を受付済み。実行中の依頼に表示した');
     return;
   }
   const row={id:state.nextReceipt++,title:titleOf(form),scene:state.scene,orientation:state.orientation,form,state:'checking',updates:[]};
-  state.countIds.push(row.id);
   state.receipts.unshift(row);
   state.form=fresh();
   selectTab('queue');
@@ -701,6 +736,7 @@ function showDialog(title,body,actions=[]) {
     control.type='button';
     control.textContent=name;
     control.className=kind;
+    control.disabled=!action;
     control.onclick=action;
     area.append(control);
   }
@@ -715,12 +751,17 @@ const reviewScenes={
   '民家の撤去確認':['remove'],
   '資源内訳':['balance']
 };
+const sceneObjectUI={
+  household:'<strong class="resident-name">町民 01</strong>',
+  remove:'<span class="removal-control">撤去</span>',
+  balance:'<span class="resource-totals">木材　24　 石材　8</span>'
+};
 function sceneContent(scene){
   const content={
     'メニュー':'<div class="mini-menu">町民一覧　 建築　 資源内訳</div>',
-    '世帯・町民の詳細':'<div class="mini-menu">メニュー　›　町民一覧</div><article><strong>町民の詳細</strong><p>世帯 01　／　住民 2人</p></article>',
-    '民家の撤去確認':'<div class="mini-menu">建築　›　民家</div><article><strong>民家を撤去しますか？</strong><p>戻る　　撤去</p></article>',
-    '資源内訳':'<div class="mini-menu">メニュー　›　資源</div><article><strong>資源内訳</strong><p>木材　24　　石材　8</p></article>'
+    '世帯・町民の詳細':'<div class="mini-menu">メニュー　›　町民一覧</div><article><strong>町民の詳細</strong><p>'+sceneObjectUI.household+'</p><p>世帯 01　／　住民 2人</p></article>',
+    '民家の撤去確認':'<div class="mini-menu">建築　›　民家</div><article><strong>民家を撤去しますか？</strong><p>戻る　　'+sceneObjectUI.remove+'</p></article>',
+    '資源内訳':'<div class="mini-menu">メニュー　›　資源</div><article><strong>資源内訳</strong><p>'+sceneObjectUI.balance+'</p></article>'
   };
   return content[scene]||'';
 }
@@ -756,9 +797,9 @@ function renderChecks(){
   const views=kinds.map(([k,label])=>'<button class="check-view" data-action="check-'+k+'" aria-pressed="'+(state.checkKind===k)+'">'+label+' <span>'+counts(k)+' / '+checkItems[k].length+'</span></button>').join('');
   const list=checkItems[state.checkKind].map((name,i)=>{
     const status=reviewSummary(state.checkKind,i);
-    return '<li><strong>'+name+'</strong><div class="queue-status"><span class="badge '+(status==='確認済み'?'ready':'')+'">'+status+'</span>'+button('開く','check-open-'+i,'more-btn')+'</div></li>';
+    return '<li><div class="request-copy"><strong title="'+escape(name)+'">'+escape(name)+'</strong></div><div class="queue-status"><span class="badge '+(status==='確認済み'?'ready':'')+'">'+status+'</span>'+button('開く','check-open-'+i,'more-btn')+'</div></li>';
   }).join('');
-  $('#side-content').innerHTML='<div class="check-views">'+views+'</div>'+(allReviewed()?'<div class="play-prompt"><p>必要な確認が完了しました。</p>'+button('通しプレイへ','through-play','primary')+'</div>':'')+'<ul class="requests">'+list+'</ul>';
+  $('#side-content').innerHTML='<div class="check-views">'+views+'</div>'+(allReviewed()?'<div class="play-prompt"><p>必要な確認が完了しました。</p>'+button('通しプレイへ','through-play','primary')+'</div>':'')+'<ul class="requests request-cards">'+list+'</ul>';
 }
 function reviewHistory(key){
   const record=reviewRecord(key);
@@ -1014,7 +1055,6 @@ document.addEventListener('click',event=>{
     else input.stepDown();
     input.dispatchEvent(new Event('input',{bubbles:true}));
   }
-  if(event.target.closest('#receipt-count')){state.queueView='sent';selectTab('queue');saveProgress();return;}
   if(control.dataset.tab)selectTab(state.tab===control.dataset.tab?'compose':control.dataset.tab);
   if(control.dataset.action)handle(control.dataset.action);
   saveProgress();
@@ -1028,6 +1068,7 @@ document.addEventListener('input',event=>{
     const input=event.target;
     const key=input.dataset.field;
     writeField(key,input.value);
+    if(input.value){input.removeAttribute('placeholder');input.parentElement.querySelector('[data-mixed]')?.remove();}
     if(state.development && !drag)renderGame();
   }
 });
